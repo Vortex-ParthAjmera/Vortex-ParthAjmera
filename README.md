@@ -7,7 +7,20 @@
 
 I’m **Parth**, a computer science student at Doon University. I build tools for learning algorithms, experiment with Linux desktops and work on multilingual AI applications.
 
-[Portfolio](https://vortex-parthajmera.github.io/) · [LinkedIn](https://www.linkedin.com/in/ajmeraparthofficial/) · [Email](mailto:ajmeraparth.official@gmail.com) · [Doon Linux Club](https://doonlinuxclub.vercel.app/)
+<p align="center">
+  <a href="https://vortex-parthajmera.github.io/"><picture>
+    <source media="(max-width: 560px)" srcset="assets/contact/portfolio-compact.svg">
+    <img src="assets/contact/portfolio.svg" alt="Portfolio">
+  </picture></a>
+  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><picture>
+    <source media="(max-width: 560px)" srcset="assets/contact/linkedin-compact.svg">
+    <img src="assets/contact/linkedin.svg" alt="LinkedIn">
+  </picture></a>
+  <a href="mailto:ajmeraparth.official@gmail.com"><picture>
+    <source media="(max-width: 560px)" srcset="assets/contact/email-compact.svg">
+    <img src="assets/contact/email.svg" alt="Email">
+  </picture></a>
+</p>
 
 ## What I’m building
 
@@ -28,7 +41,14 @@ It’s easy to tell whether an array is sorted. It’s harder to see **which lin
 
 ### SHAVY OS
 
-SHAVY OS is in private development. I’ll share more when it’s ready.
+SHAVY OS is in private development. Here’s an early look at the desktop and Studio.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/shavy.svg">
+    <img src="assets/shavy.svg" width="700" alt="SHAVY OS early concept preview. Studio opens from the desktop dock and displays a rotating iridescent knot.">
+  </picture>
+</p>
 
 *The CodeAnvil and SHAVY OS repositories are private for security reasons.*
 
