@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 893" width="960" height="893" role="img">
+<title>Career and community milestones, 2025–26</title>
+<defs>
+<linearGradient id="sky" x2=".8" y2="1">
+<stop stop-color="#070e1d"/><stop offset="1" stop-color="#102944"/></linearGradient>
+<linearGradient id="sea" x2="1" y2=".4">
+<stop stop-color="#081629"/><stop offset=".7" stop-color="#0a343e"/><stop offset="1" stop-color="#092131"/></linearGradient>
+<radialGradient id="aura">
+<stop stop-color="#59fff0" stop-opacity=".38"/><stop offset="1" stop-color="#53a4ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="sun">
+<stop stop-color="#fff7c7" stop-opacity=".85"/><stop offset=".4" stop-color="#ffab67" stop-opacity=".3"/><stop offset="1" stop-color="#ff9052" stop-opacity="0"/></radialGradient>
+<clipPath id="frame"><rect x="0" y="0" width="960" height="893" rx="20" fill="white" /></clipPath></defs>
+<style>
+text{font-family:'DejaVu Sans Mono',monospace}
+@keyframes drive{0%{transform:translateX(0);opacity:0}4%,96%{opacity:1}100%{transform:translateX(800px);opacity:0}}
+@keyframes shine{50%{opacity:.28}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{0%,2%{transform:scaleY(.04)}13%,93%{transform:scaleY(1)}100%{transform:scaleY(.04)}}
+@keyframes wave{from{transform:translateX(-800px)}to{transform:translateX(820px)}}
+@keyframes bloom{0%{opacity:0;transform:scale(.2)}20%{opacity:.7}100%{opacity:0;transform:scale(1.5)}}
+@keyframes shooting{0%,65%{opacity:0;transform:translate(0,0)}70%{opacity:1}85%,100%{opacity:0;transform:translate(-360px,140px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.moving{display:none!important}.still{display:inline!important}}
+</style>
+<g clip-path="url(#frame)"><rect x="0" y="0" width="960" height="893" rx="0" fill="url(#sky)" />
+<rect x="62" y="86" width="4" height="688" rx="0" fill="#34516b" /><circle cx="64.0" cy="88.0" r="16" fill="#5aebcf" stroke="#0c1c31" stroke-width="5"/><text x="115" y="69" fill="#5aebcf" font-size="29" >Nov 2026</text><text x="115" y="115" fill="#ecf6ff" font-size="41" font-weight="bold">Doon Linux Club</text><text x="115" y="162" fill="#9ab5cc" font-size="33" >Founder and president</text><g transform="translate(64 88)"><circle cx="0.0" cy="0.0" r="24" fill="none" class="moving" stroke="#5aebcf" stroke-width="3" style="animation:bloom 8s 0.0s infinite"/></g><circle cx="64.0" cy="260.0" r="16" fill="#8dadff" stroke="#0c1c31" stroke-width="5"/><text x="115" y="241" fill="#8dadff" font-size="29" >Aug 2026</text><text x="115" y="287" fill="#ecf6ff" font-size="41" font-weight="bold">CodeAnvil</text><text x="115" y="334" fill="#9ab5cc" font-size="33" >Founder</text><g transform="translate(64 260)"><circle cx="0.0" cy="0.0" r="24" fill="none" class="moving" stroke="#8dadff" stroke-width="3" style="animation:bloom 8s -1.6s infinite"/></g><circle cx="64.0" cy="432.0" r="16" fill="#ffb681" stroke="#0c1c31" stroke-width="5"/><text x="115" y="413" fill="#ffb681" font-size="29" >May–Jul 2026</text><text x="115" y="459" fill="#ecf6ff" font-size="41" font-weight="bold">Google Student Ambassador</text><text x="115" y="506" fill="#9ab5cc" font-size="33" >Campus lead for #TeamGemini</text><g transform="translate(64 432)"><circle cx="0.0" cy="0.0" r="24" fill="none" class="moving" stroke="#ffb681" stroke-width="3" style="animation:bloom 8s -3.2s infinite"/></g><circle cx="64.0" cy="604.0" r="16" fill="#ffb681" stroke="#0c1c31" stroke-width="5"/><text x="115" y="585" fill="#ffb681" font-size="29" >Sep–Oct 2025</text><text x="115" y="631" fill="#ecf6ff" font-size="41" font-weight="bold">Astrophysics internship</text><text x="115" y="678" fill="#9ab5cc" font-size="33" >Dark matter literature review</text><g transform="translate(64 604)"><circle cx="0.0" cy="0.0" r="24" fill="none" class="moving" stroke="#ffb681" stroke-width="3" style="animation:bloom 8s -4.800000000000001s infinite"/></g><circle cx="64.0" cy="776.0" r="16" fill="#5aebcf" stroke="#0c1c31" stroke-width="5"/><text x="115" y="757" fill="#5aebcf" font-size="29" >Jan 2025</text><text x="115" y="803" fill="#ecf6ff" font-size="41" font-weight="bold">Shastra</text><text x="115" y="850" fill="#9ab5cc" font-size="33" >Co-founder and CFO</text><g transform="translate(64 776)"><circle cx="0.0" cy="0.0" r="24" fill="none" class="moving" stroke="#5aebcf" stroke-width="3" style="animation:bloom 8s -6.4s infinite"/></g>
+</g></svg>

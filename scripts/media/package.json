@@ -1,0 +1,9 @@
+{
+  "name": "observatory-preview-capture",
+  "private": true,
+  "scripts": {"capture": "node capture.cjs"},
+  "dependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.6"
+  }
+}

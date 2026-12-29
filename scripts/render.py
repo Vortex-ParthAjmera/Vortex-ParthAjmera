@@ -6,7 +6,8 @@ import sys
 from collections import Counter
 from datetime import date
 from html import escape
-from math import cos, sin, sqrt, tau
+from http.client import HTTPException, HTTPSConnection
+from math import cos, hypot, sin, sqrt, tau
 from pathlib import Path
 from random import Random
 from xml.etree import ElementTree
@@ -27,9 +28,10 @@ DEFS = """
 """
 CSS = """
 text{font-family:'DejaVu Sans Mono',monospace}
+@keyframes drive{0%{transform:translateX(0);opacity:0}4%,96%{opacity:1}100%{transform:translateX(800px);opacity:0}}
 @keyframes shine{50%{opacity:.28}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes rise{0%,5%{transform:scaleY(.035)}20%,92%{transform:scaleY(1)}100%{transform:scaleY(.035)}}
+@keyframes rise{0%,2%{transform:scaleY(.04)}13%,93%{transform:scaleY(1)}100%{transform:scaleY(.04)}}
 @keyframes wave{from{transform:translateX(-800px)}to{transform:translateX(820px)}}
 @keyframes bloom{0%{opacity:0;transform:scale(.2)}20%{opacity:.7}100%{opacity:0;transform:scale(1.5)}}
 @keyframes shooting{0%,65%{opacity:0;transform:translate(0,0)}70%{opacity:1}85%,100%{opacity:0;transform:translate(-360px,140px)}}
@@ -41,6 +43,62 @@ def data(path, kind):
     return (
         "data:image/" + kind + ";base64," + base64.b64encode(path.read_bytes()).decode()
     )
+
+
+AVATAR_TYPES = {
+    "jpg": (b"\xff\xd8\xff", "jpeg"),
+    "png": (b"\x89PNG\r\n\x1a\n", "png"),
+    "webp": (b"RIFF", "webp"),
+}
+
+
+def fetch_avatar():
+    """Use the stable account ID, never a versioned or authenticated URL."""
+    server = HTTPSConnection("avatars.githubusercontent.com", timeout=15)
+    try:
+        server.request(
+            "GET",
+            "/u/230764683?s=200",
+            headers={"User-Agent": "Vortex-ParthAjmera-profile"},
+        )
+        response = server.getresponse()
+        if response.status != 200:
+            raise ValueError(f"Avatar request returned {response.status}")
+        body = response.read(1_048_577)
+        if len(body) > 1_048_576:
+            raise ValueError("Unexpected avatar size")
+        for suffix, (signature, mime) in AVATAR_TYPES.items():
+            if (
+                response.headers.get_content_type() != "image/" + mime
+                or not body.startswith(signature)
+            ):
+                continue
+            if suffix == "webp" and body[8:12] != b"WEBP":
+                continue
+            return suffix, body
+        raise ValueError("Unsupported avatar format")
+    finally:
+        server.close()
+
+
+def refresh_avatar():
+    try:
+        suffix, body = fetch_avatar()
+    except (OSError, HTTPException, ValueError) as error:
+        print(f"Keeping the last GitHub portrait: {error}", file=sys.stderr)
+        return
+    (OUT / f"avatar.{suffix}").write_bytes(body)
+    for old in AVATAR_TYPES:
+        if old != suffix:
+            (OUT / f"avatar.{old}").unlink(missing_ok=True)
+
+
+def avatar():
+    for suffix, (_, mime) in AVATAR_TYPES.items():
+        file = OUT / f"avatar.{suffix}"
+        if file.exists():
+            return data(file, mime)
+    raise FileNotFoundError("Run the renderer with --refresh-avatar")
 
 
 def label(x, y, value, size=16, color=ICE, extra=""):
@@ -112,67 +170,87 @@ def stars(height, count):
 def mountains(base, color, seed):
     rng = Random(seed)
     peaks = " ".join(
-        f"{x},{base + int(18 * sin(x / 51)) - rng.randint(0, 32)}"
-        for x in range(0, 981, 14)
+        f"{x},{base + int(13 * sin(x / 51) + 12 * sin(x / 26) + 5 * sin(x / 8)) - rng.randint(0, 10)}"
+        for x in range(0, 981, 5)
     )
     return f'<polygon points="0,550 {peaks} 980,550" fill="{color}"/>'
 
 
 def header():
-    # Five-bit rows of the custom dot-matrix wordmark.
-    glyphs = {
-        "P": [30, 17, 17, 30, 16, 16, 16],
-        "A": [14, 17, 17, 31, 17, 17, 17],
-        "R": [30, 17, 17, 30, 20, 18, 17],
-        "T": [31, 4, 4, 4, 4, 4, 4],
-        "H": [17, 17, 17, 31, 17, 17, 17],
-        "J": [7, 2, 2, 2, 2, 18, 12],
-        "M": [17, 27, 21, 21, 17, 17, 17],
-        "E": [31, 16, 16, 30, 16, 16, 31],
+    # Each octet describes a single row of an original, seven-pixel typeface.
+    letters = {
+        "P": "7e7f63637f7e606060",
+        "A": "1c3e7763637f7f6363",
+        "R": "7e7f63637f7c6e6763",
+        "T": "7f7f1c1c1c1c1c1c1c",
+        "H": "6363637f7f63636363",
+        "J": "1f1f06060606667e3c",
+        "M": "63777f7f6b63636363",
+        "E": "7f7f60607c60607f7f",
     }
-    defs = """<pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="4.4" height="4.4" rx=".8" fill="white"/></pattern>
-<mask id="halftone"><rect width="240" height="250" fill="url(#mesh)"/></mask>
-<linearGradient id="letters" x2="1" y2=".3"><stop stop-color="#abfff0"/><stop offset=".52" stop-color="#57ebd2"/><stop offset="1" stop-color="#86bcff"/></linearGradient>
-<linearGradient id="scan"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>"""
-    parts = [
-        *stars(220, 105),
-        dot(145, 117, 195, "url(#aura)"),
-        mountains(256, "#143450", 5),
-        mountains(269, "#0a1c31", 1),
+    defs = """
+    <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fffcea"/><stop offset="1" stop-color="#c4ecff"/></linearGradient>
+    <linearGradient id="ink" x2=".1" y2="1"><stop stop-color="#9ef9e9"/><stop offset="1" stop-color="#44dacf"/></linearGradient>
+    <linearGradient id="sweep"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="comet"><stop stop-color="#fff9e5"/><stop offset="1" stop-color="#baffff" stop-opacity="0"/></linearGradient>
+    <pattern id="pixels" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="2.7" height="2.7" fill="white"/></pattern>
+    <mask id="pixelate"><rect width="90" height="90" fill="url(#pixels)"/></mask>
+    """
+    scene = [
+        f'<image width="960" height="390" style="image-rendering:pixelated" xlink:href="{data(ROOT / "scripts/horizon.png", "png")}"/>'
     ]
-    parts.append(
-        f'<image x="25" y="25" width="200" height="200" mask="url(#halftone)" xlink:href="{data(ROOT / "scripts/avatar.jpg", "jpeg")}"/>'
-    )
-    parts.append(
-        '<path d="M20 42V20H42 M208 20H230V42 M20 208V230H42 M208 230H230V208" fill="none" stroke="#65ebd4" stroke-width="2"/>'
-    )
-    parts.append(label(270, 53, "~/vortex  $ whoami", 17, MINT))
-    parts.append(
-        rect(467, 38, 10, 18, MINT, 1, 'style="animation:shine 1.8s infinite"')
-    )
-    x = 270
-    pixels = []
-    for letter in "PARTH AJMERA":
-        if letter == " ":
-            x += 35
+    rng = Random(8)
+    for i in range(46):
+        x, y = rng.randrange(336, 944), rng.randrange(9, 140)
+        if hypot(x - 606, y - 121) < 68:
             continue
-        for y, row in enumerate(glyphs[letter]):
-            for bit in range(5):
-                if row & (16 >> bit):
-                    pixels.append(f"M{x + 10 * bit} {78 + 10 * y}h8.5v8.5h-8.5Z")
-        x += 57
-    defs += f'<path id="word" d="{"".join(pixels)}"/><clipPath id="type"><use xlink:href="#word"/></clipPath>'
-    parts += [
-        '<use xlink:href="#word" fill="url(#letters)"/>',
-        '<g clip-path="url(#type)"><rect x="440" y="70" width="96" height="80" fill="url(#scan)" opacity=".65" class="moving" style="animation:wave 7s linear infinite"/></g>',
-        label(270, 190, "CodeAnvil  /  Doon Linux Club", 22, ICE, 'font-weight="bold"'),
-        label(270, 219, "Dehradun, India   ·   @Vortex-ParthAjmera", 16, DIM),
+        span = 5 if i % 7 == 0 else 1.8
+        scene.append(
+            f'<path transform="translate({x} {y})" d="M{-span} 0H{span} M0 {-span}V{span}" stroke="#d5fff7" stroke-width="1.3" opacity=".78" style="animation:shine {3 + i % 6}s -{i % 7}s infinite"/>'
+        )
+    for x, y, period, delay in [(610, 7, 11, 8), (850, -15, 15, 3)]:
+        scene.append(
+            f'<g transform="translate({x} {y})"><g class="moving" style="animation:shooting {period}s -{delay}s infinite linear"><path fill="url(#comet)" d="M0 0l110 -44 -110 46z"/>{dot(0, 1, 2, ICE)}</g></g>'
+        )
+    # Twin beacons and the lamps on the access road.
+    for x, y in [(540, 161), (688, 136)] + [
+        (636 - i, 241 + int(i * 0.6 + 7 * sin(i * 0.14))) for i in range(0, 115, 10)
+    ]:
+        scene.append(
+            dot(
+                x * 1.25,
+                y * 1.25,
+                3 if y < 200 else 1.9,
+                "#fff6bb",
+                f'style="animation:shine 3.6s -{x % 4}s infinite"',
+            )
+        )
+    scene += [
+        f'<g transform="translate(53 37)"><image width="48" height="48" mask="url(#pixelate)" xlink:href="{avatar()}"/></g>',
+        label(117, 68, "@Vortex-ParthAjmera", 18, "#b3dfeb"),
+        rect(336, 51, 9, 19, MINT, 0, 'style="animation:shine 1.8s infinite"'),
+    ]
+    for word, y, fill in [("PARTH", 111, "ice"), ("AJMERA", 201, "ink")]:
+        path = ""
+        for index, char in enumerate(word):
+            for row, bits in enumerate(bytes.fromhex(letters[char])):
+                for bit in range(7):
+                    if bits & (64 >> bit):
+                        path += f"M{53 + index * 64 + 8 * bit} {y + row * 8}h8v8h-8Z"
+        defs += f'<path id="{word}" d="{path}"/><clipPath id="cut{word}"><use xlink:href="#{word}"/></clipPath>'
+        scene += [
+            f'<g shape-rendering="crispEdges"><use xlink:href="#{word}" fill="#165472" y="5"/><use xlink:href="#{word}" fill="url(#{fill})"/></g>',
+            f'<g clip-path="url(#cut{word})"><path class="moving" d="M100 90h93l-80 200H20z" fill="url(#sweep)" opacity=".63" style="animation:wave 10s linear infinite"/></g>',
+        ]
+    scene += [
+        '<path d="M54 309h18m-9 -9v18m-5 -14l10 10m0 -10l-10 10" stroke="#ffbf76" stroke-width="2"/>',
+        label(85, 315, "DEHRADUN  /  INDIA", 16, "#f8dfbf", 'letter-spacing="2.1"'),
     ]
     card(
         "profile",
-        250,
-        "Parth Ajmera · CodeAnvil and Doon Linux Club · Dehradun, India",
-        parts,
+        390,
+        "Parth Ajmera · Dehradun, India · A Himalayan observatory at dusk",
+        scene,
         defs,
     )
 
@@ -185,83 +263,150 @@ def pond(folder, languages, day, total):
         .removesuffix(" today")
         .capitalize()
     )
-    rng = Random(18)
-    p = [dot(641, 170, 325, "url(#aura)"), '<g transform="translate(0 18)">']
-    for i in range(86):
-        x, y = rng.randrange(350, 960), rng.randrange(365)
+    rng = Random(657)
+    defs = """
+    <radialGradient id="depth" cx=".68" cy=".45" r=".69">
+      <stop stop-color="#115764"/><stop offset=".46" stop-color="#0a3548"/><stop offset="1" stop-color="#071629"/>
+    </radialGradient>
+    <linearGradient id="leaf" x2=".26" y2="1">
+      <stop stop-color="#368979"/><stop offset="1" stop-color="#134549"/>
+    </linearGradient>
+    <linearGradient id="petal" x2="0" y2="1">
+      <stop stop-color="#fff4d3"/><stop offset=".48" stop-color="#ffca93"/><stop offset="1" stop-color="#da6b53"/>
+    </linearGradient>
+    <linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#76e8d8" stop-opacity=".1"/><stop offset="1" stop-color="#199db3" stop-opacity="0"/></linearGradient>
+    <g id="pad">
+      <path d="M0 0L38 -12A40 40 0 1 0 39 9Z" fill="url(#leaf)" stroke="#469a82" stroke-width="1.4"/>
+      <path d="M-33 16Q-26 33 -7 34 M8 -37Q22 -35 32 -21" fill="none" stroke="#70b698" opacity=".5"/>
+    """
+    for a in range(34, 345, 27):
+        defs += f'<path transform="rotate({a})" d="M0 0Q19 -4 36 0M11 -1l9 4M18 -2l7 -5" stroke="#73b69c" stroke-width=".65" opacity=".5" fill="none"/>'
+    defs += '</g><g id="lotus">'
+    for radius, n in [(32, 10), (24, 8), (16, 6)]:
+        for k in range(n):
+            defs += f'<path d="M0 0 Q-15 -14 0 -{radius} Q15 -14 0 0Z" fill="url(#petal)" stroke="#ffc78b" stroke-width=".55" transform="rotate({k * 360 / n + radius})"/>'
+    defs += dot(0, 0, 6, "#ffea99") + "</g>"
+    css = """
+    @keyframes current{0%,100%{transform:translate(-8px,1px) rotate(-3deg)}50%{transform:translate(8px,-5px) rotate(3deg)}}
+    @keyframes glint{0%,100%{opacity:.03;transform:translateX(-12px)}50%{opacity:.5;transform:translateX(9px)}}
+    """
+    p = []
+    for x, w in [(540, 38), (597, 12), (645, 102), (790, 24), (835, 64)]:
+        p.append(f'<path fill="url(#shaft)" d="M{x} 0h{w}l-230 350H{x - 275}Z"/>')
+    for i in range(168):
+        x, y = rng.randrange(334, 960), rng.randrange(370)
         p.append(
             dot(
                 x,
                 y,
-                rng.choice([1, 1.5, 2]),
-                "#6ae0ca",
-                f'opacity=".4" style="animation:shine {3 + i % 5}s {-i % 4}s infinite"',
+                rng.choice([0.65, 0.9, 1, 1.7]),
+                rng.choice(["#49a6af", "#8ed3c0", "#f1cb88"]),
+                f'opacity=".{rng.randrange(2, 7)}"',
             )
         )
-    for x, y in [(448, 90), (815, 265), (740, 45), (533, 292)]:
-        p.append(f'<g transform="translate({x} {y}) scale(1 .65)">')
+    for i in range(52):
+        x, y = rng.randrange(335, 932), rng.randrange(334)
+        p.append(
+            rect(
+                x,
+                y,
+                rng.randrange(3, 30),
+                1.2,
+                "#74cfc5",
+                0.6,
+                f'opacity=".2" style="animation:glint {4 + i % 5}s -{i % 6}s ease-in-out infinite"',
+            )
+        )
+    for x, y in [(432, 94), (795, 268), (751, 40), (518, 310), (905, 156)]:
+        p.append(f'<g transform="translate({x} {y}) scale(1 .6)">')
         for i in range(3):
             p.append(
                 dot(
                     0,
                     0,
-                    48,
+                    57,
                     "none",
-                    f'stroke="#72c4bd" opacity=".2" style="animation:bloom 7s {-i * 0.95 - x % 5}s infinite linear"',
+                    f'stroke="#8ad3c4" opacity=".16" style="animation:bloom 8s {-i * 1.15 - x % 5}s infinite linear"',
                 )
             )
         p.append("</g>")
-    # Lily pads, branching veins and flowers sit beneath the transparent koi.
-    for x, y, r in [
-        (435, 0, 44),
-        (383, 39, 21),
-        (934, 286, 48),
-        (872, 325, 31),
-        (944, 356, 35),
-        (901, 31, 26),
-        (872, 1, 19),
-        (399, 343, 31),
-    ]:
+    # Keep the central swimming lane clear, including at full adult size.
+    for i, (x, y, r) in enumerate(
+        [
+            (391, 6, 48),
+            (351, 30, 24),
+            (460, 11, 31),
+            (914, 13, 43),
+            (858, -7, 21),
+            (949, 57, 25),
+            (954, 280, 54),
+            (878, 339, 46),
+            (939, 358, 45),
+            (831, 307, 22),
+            (365, 352, 48),
+            (429, 338, 20),
+        ]
+    ):
         p.append(
-            f'<g transform="translate({x} {y}) rotate({x % 175}) scale({r / 40})"><path d="M0 0L39 -9A40 40 0 1 0 39 9Z" fill="#14565a" stroke="#287574"/>'
+            f'<g transform="translate({x} {y}) rotate({(x + y) % 360}) scale({r / 40:.2f})"><g style="animation:current {9 + i % 8}s -{i % 6}s infinite ease-in-out"><ellipse cy="6" rx="42" ry="42" fill="#041d2c" opacity=".58"/><use xlink:href="#pad"/></g></g>'
         )
+    for x, y, scale in [(902, 295, 1.04), (420, 34, 0.84), (383, 327, 0.5)]:
         p += [
-            f'<path transform="rotate({a})" d="M0 0Q19 -4 36 0" stroke="#297471" fill="none"/>'
-            for a in range(42, 340, 39)
+            dot(x, y, 61, "url(#sun)", 'opacity=".48"'),
+            f'<g transform="translate({x} {y}) scale({scale})"><use xlink:href="#lotus" style="animation:current 12s -3s infinite ease-in-out"/></g>',
         ]
-        p.append("</g>")
-    for x, y in [(897, 296), (419, 30)]:
-        p.append(f'<g transform="translate({x} {y})">')
-        p += [
-            f'<ellipse cy="-10" rx="5" ry="11" fill="{GOLD if i % 2 else "#ffe3bd"}" transform="rotate({45 * i})"/>'
-            for i in range(8)
+    for i, (x, y) in enumerate(
+        [
+            (530, 60),
+            (555, 85),
+            (780, 302),
+            (751, 291),
+            (444, 240),
+            (844, 104),
+            (348, 280),
         ]
-        p.extend([dot(0, 0, 5, "#ff9357"), "</g>"])
+    ):
+        p.append(
+            f'<g transform="translate({x} {y}) rotate({i * 78})"><path d="M-9 0 Q0 -8 10 0 Q0 8 -9 0" fill="#fdb579" opacity=".85" style="animation:current 9s -{i}s infinite ease-in-out"/></g>'
+        )
     p += [
-        title(42, 53, "GITHUB ACTIVITY"),
-        label(39, 126, f"{total:,}", 56, ICE, 'font-weight="bold"'),
-        label(43, 162, "Lifetime contributions", 19, MINT),
-        rect(43, 192, 242, 1, "#306067"),
-        label(42, 228, "Language pigments", 17, ICE),
-        label(43, 322, day.strftime("Through %d %b %Y"), 15, DIM),
+        title(38, 51, "GITHUB ACTIVITY"),
+        label(36, 125, f"{total:,}", 60, ICE, 'font-weight="bold"'),
+        label(39, 156, "Lifetime contributions", 18, MINT),
+        rect(40, 187, 239, 1, "#23505f"),
+        label(40, 222, "Repository languages", 16, ICE),
+        label(40, 306, day.strftime("Through %d %b %Y"), 15, DIM),
     ]
-    for i, (lang, _) in enumerate(languages.most_common(6)):
-        p.append(rect(43 + i * 42, 248, 35, 15, COLORS[i], 4))
-    p.append("</g>")
-    # Feeding and resting loops stay at the center. Cruising needs the full pond.
-    width = 832 if behavior in {"Surface feeding", "Rest", "Deep rest"} else 650
+    x = 40
+    for i, (_, n) in enumerate(language_groups(languages)):
+        width = round(240 * n / sum(languages.values()))
+        p.append(rect(x, 242, max(1, width - 3), 10, COLORS[i], 3))
+        x += width
+    # Feeding and resting loops stay centered. The other paths need the full pond.
+    calm = behavior in {"Surface feeding", "Rest", "Deep rest"}
+    width = 832 if calm else 650
     height = width * 256 // 416
+    cy = 181 if calm else 200
     for ext, cls, display in [("gif", "moving", "inline"), ("png", "still", "none")]:
         p.append(
-            f'<image class="{cls}" display="{display}" x="{628 - width // 2}" y="{200 - height // 2}" width="{width}" height="{height}" style="image-rendering:pixelated" xlink:href="{data(folder / ("koi." + ext), ext)}"/>'
+            f'<image class="{cls}" display="{display}" x="{628 - width // 2}" y="{cy - height // 2}" width="{width}" height="{height}" style="image-rendering:pixelated" xlink:href="{data(folder / ("koi." + ext), ext)}"/>'
         )
     card(
         "pond",
-        400,
+        362 if calm else 400,
         f"{total:,} lifetime GitHub contributions through {day}",
         p,
-        bg="sea",
+        defs,
+        "depth",
+        css,
     )
+
+
+def language_groups(languages):
+    groups = languages.most_common(5)
+    if len(languages) > 5:
+        groups.append(("Other", sum(languages.values()) - sum(v for _, v in groups)))
+    return groups
 
 
 def city(days):
@@ -269,84 +414,196 @@ def city(days):
     counts = [d["contribution_count"] for d in days]
     peak = max(1, max(counts))
     first = (date.fromisoformat(days[0]["date"]).weekday() + 1) % 7
-    defs = """<linearGradient id="night" x2="0" y2="1">
-    <stop stop-color="#050d20"/><stop offset=".54" stop-color="#163462"/><stop offset="1" stop-color="#081529"/></linearGradient>
+    defs = """
+    <linearGradient id="night" x2="0" y2="1">
+    <stop stop-color="#050d20"/><stop offset=".44" stop-color="#214574"/><stop offset=".59" stop-color="#135465"/><stop offset="1" stop-color="#081529"/></linearGradient>
     <linearGradient id="windows" x2="0" y2="1">
-    <stop stop-color="#2c6591"/><stop offset="1" stop-color="#101c42"/></linearGradient>
-"""
+    <stop stop-color="#326995"/><stop offset="1" stop-color="#0a1a36"/></linearGradient>
+    <linearGradient id="shoot"><stop stop-color="white"/><stop offset="1" stop-color="#7af2ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#0f3248"/><stop offset="1" stop-color="#071426"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#071426"/><stop offset="1" stop-color="#071426" stop-opacity="0"/></linearGradient>
+    <linearGradient id="roof"><stop stop-color="#e1fff7"/><stop offset="1" stop-color="#73d8fe"/></linearGradient>
+    """
     p = [
-        *stars(266, 213),
-        dot(822, 88, 120, "url(#sun)"),
-        dot(822, 88, 43, "#fff0c2"),
-        dot(806, 72, 8, "#ffe0a0"),
-        dot(830, 104, 11, "#ffe4aa"),
-        dot(842, 89, 4, "#ffe4aa"),
-        '<path d="M695 11l-110 41" stroke="#cfe9ff" stroke-width="1.6" class="moving" style="animation:shooting 9s infinite linear"/>',
-        mountains(234, "#162c51", 13),
-        mountains(264, "#11243f", 54),
-        mountains(290, "#0b1830", 8),
-        title(36, 45, "CONTRIBUTION CITY"),
-        label(34, 101, f"{sum(counts):,}", 48, ICE, 'font-weight="bold"'),
-        label(36, 128, f"contributions  /  {len(days)} days", 17, DIM),
+        *stars(218, 170),
+        dot(785, 107, 112, "url(#sun)", 'opacity=".61"'),
+        '<path d="M780 55A43 43 0 1 0 839 114A41 41 0 0 1 780 55Z" fill="#ffefc6"/>',
+        '<path d="M670 6l-150 64 5 -4Z" fill="url(#shoot)" class="moving" style="animation:shooting 9s -7s infinite linear"/>',
+        mountains(191, "#28547b", 13),
+        mountains(206, "#173a5b", 54),
+        mountains(224, "#0c263e", 8),
+        rect(0, 226, 960, 230, "url(#lake)"),
     ]
-    # Sort back to front along the depth axis. Each week advances to the right.
-    towers = []
-    for i, count in enumerate(counts):
-        week, weekday = divmod(i + first, 7)
-        x, y = 130 + 15 * week - 15 * weekday, 226 + 2.75 * week + 7 * weekday
-        h = round(9 + 121 * sqrt(count / peak)) if count else 3
-        roof = (
-            "#1d455b"
-            if not count
-            else COLORS[1]
-            if count < 3
-            else MINT
-            if count < 9
-            else GOLD
-        )
-        sides = "#11243d" if not count else "url(#windows)"
-        delay = week * 0.055 + weekday * 0.08
+    for i in range(160):
+        x = rng.randrange(960)
+        h = rng.randrange(4, 26)
+        p.append(rect(x, 226 - h, rng.randrange(4, 16), h, "#0a1c34"))
+        for k in range(3):
+            y = rng.randrange(226 - h, 226)
+            tint = rng.choice(["#f9be81", "#5cc8cd", "#80abe6"])
+            p.append(rect(x + 2, y, 1.6, 1.2, tint))
+        if i % 2 == 0:
+            p.append(rect(x, 228, 2, rng.randrange(8, 86), tint, 1, 'opacity=".13"'))
+    for i in range(360):
+        x, y = rng.randrange(960), rng.randrange(228, 444)
         p.append(
-            f'<path transform="translate({x} {y})" fill="#1d455b" stroke="#0d2139" d="M-15 0l15 -5 15 5 -15 5z"/>'
+            rect(
+                x,
+                y,
+                rng.randrange(3, 27),
+                1,
+                rng.choice(["#50cbc2", "#ffd99b", "#3675aa"]),
+                0,
+                'opacity=".17"',
+            )
         )
-        tower = [
-            f'<g transform="translate({x} {y})"><g style="animation:rise 13s {delay - 1:.2f}s cubic-bezier(.23,1,.32,1) infinite both">',
-            f'<path fill="{sides}" d="M-14 0l14 5v-{h}l-14 -5z"/>',
-            f'<path fill="#09152b" d="M0 5l14 -5v-{h}l-14 5z"/>',
-        ]
-        if count:
-            for j in (-10, -4, 3, 9):
-                tint = rng.choice(["#ffe299", "#8fffe0", "#9ac1fa"])
-                if rng.random() < 0.75:
-                    for floor in range(rng.randint(8, 16), h - 2, 7):
-                        if rng.random() < 0.57:
-                            tower.append(rect(j, 3 - floor, 2.5, 3.4, tint))
-            if count >= 9:
-                tower.append(
-                    f'<path d="M0 -{h}v-16" stroke="#8bd7ff"/>'
-                    + dot(
-                        0,
-                        -h - 16,
-                        2.7,
-                        "#ff987c",
-                        'style="animation:shine 2s infinite"',
-                    )
-                )
-        tower.append(f'<path fill="{roof}" d="M-14 -{h}l14 -5 14 5 -14 5z"/></g></g>')
-        towers.append((y, "".join(tower)))
-    p += [tower for _, tower in sorted(towers)]
     p += [
+        rect(0, 224, 960, 3, "#091f33"),
+        '<path fill="#020d1d" d="M22 274L132 198 940 347V361L826 436 22 289Z"/>',
+        '<path fill="#1b3750" d="M22 274L132 198 940 347 826 422Z"/>',
+        '<path d="M23 274L826 422 940 347" fill="none" stroke="#75acc1" stroke-width="1.5"/>',
+        '<path d="M35 271L825 417 930 348" fill="none" stroke="#ffca85" stroke-width="1.3" stroke-dasharray="6 8" opacity=".64"/>',
+    ]
+    towers = []
+    # A pair of projected unit vectors for weeks and weekdays.
+    for i, count in enumerate(counts):
+        week, weekday = divmod(first + i, 7)
+        x, y = 135 + 15 * week - 14 * weekday, 211 + 2.75 * week + 9 * weekday
+        h = round(13 + 115 * sqrt(count / peak)) if count else 0
+        roof = COLORS[1] if count < 3 else MINT if count < 9 else GOLD
+        delay = week * 0.046 + weekday * 0.069
+        p.append(
+            f'<path transform="translate({x} {y})" d="M-.5 -5.88L14.5 -3.12 .5 5.88 -14.5 3.12Z" fill="#14364a" stroke="#071c34" stroke-width="1.25"/>'
+        )
+        if not count:
+            # Empty days stay low, open plots, never miniature towers.
+            if rng.random() < 0.38:
+                p.append(
+                    f'<path transform="translate({x} {y})" d="M-6 1L0 -3 7 -1 1 3Z" fill="#1d515e"/>'
+                )
+            continue
+        left = "url(#windows)" if count < 9 else "#295477"
+        tower = [
+            f'<g transform="translate({x} {y})"><g style="animation:rise 14s {delay - 0.46:.2f}s cubic-bezier(.23,1,.32,1) infinite both">',
+            f'<path fill="{left}" d="M-13.5 3L.5 5.6v-{h}l-14 -2.6Z"/>',
+            f'<path fill="#071730" d="M.5 5.6L13.5 -3v-{h}l-13 8.6Z"/>',
+            f'<path stroke="#37637e" d="M.5 5.6v-{h}"/>',
+        ]
+        windows = {}
+        for j in (-11, -7, -3, 3, 7, 11):
+            tint = rng.choice(["#ffce83", "#9dffe2", "#7bb7ff", "#ffecb9"])
+            for floor in range(5, h - 2, 6):
+                if rng.random() < 0.52:
+                    yoff = round(5.4 + (j * 0.18 if j < 0 else -j * 0.65))
+                    windows.setdefault(tint, []).append(f"M{j} {yoff - floor}h2v-3h-2z")
+        for tint, path in windows.items():
+            tower.append(f'<path fill="{tint}" d="{"".join(path)}"/>')
+        tower.append(
+            f'<path fill="{roof}" d="M-13.5 {3 - h}l13 -8.6 14 2.6 -13 8.6z"/>'
+        )
+        if count >= 5:
+            tower.append(
+                f'<path fill="#051833" opacity=".35" d="M-8 {2 - h}l8 -5 8 1 -8 5z"/>'
+            )
+        if count >= 9 and (x > 290 or y - h > 171):
+            tower += [
+                dot(0, -h, 18, "url(#sun)", 'opacity=".5"'),
+                f'<path d="M0 -{h}v-18" stroke="#94b9dc"/>',
+                dot(0, -h - 18, 2.4, "#ff9479", 'style="animation:shine 2s infinite"'),
+            ]
+        towers.append((y, "".join(tower) + "</g></g>"))
+    p += [tower for _, tower in sorted(towers)]
+    # Two-way traffic follows the quay at a uniform screen velocity.
+    p.append('<g transform="translate(36 273) rotate(10.44)">')
+    for i in range(11):
+        tint = "#ff9661" if i % 2 else "#fff3d4"
+        p.append(
+            f'<g class="moving" style="animation:drive {12 + i % 4}s -{i * 3.22:.1f}s linear infinite {"reverse" if i % 2 else "normal"}">{dot(0, 0, 11, "url(#sun)")}{rect(-3, i % 2 * 4 - 2, 8, 2.3, tint, 1)}</g>'
+        )
+    p.append("</g>")
+    p += [
+        rect(0, 329, 550, 126, "url(#fade)"),
+        title(36, 44, "CONTRIBUTION CITY"),
+        label(36, 80, f"{sum(counts):,} contributions  /  {len(days)} days", 17, ICE),
         label(
             36,
-            391,
+            393,
             f"{sum(n > 0 for n in counts)} active days",
             21,
             MINT,
             'font-weight="bold"',
         ),
-        label(36, 421, f"Peak day   {max(counts)} contributions", 16, DIM),
+        label(36, 424, f"Peak day   {max(counts)} contributions", 16, DIM),
     ]
     return p, defs
+
+
+def planet(index, count, radius, size, angle):
+    """Orbit within a projected plane, counter-rotating each planet's local frame."""
+    color = COLORS[index]
+    period = 28 + index * 13
+    defs = f'<clipPath id="disc{index}">{dot(0, 0, size, "white")}</clipPath>'
+    defs += f'<radialGradient id="atmos{index}" cx=".32" cy=".22" r=".8"><stop stop-color="#fff" stop-opacity=".53"/><stop offset=".5" stop-color="{color}" stop-opacity="0"/><stop offset=".94" stop-color="#04122c" stop-opacity=".85"/><stop offset="1" stop-color="{color}" stop-opacity=".6"/></radialGradient>'
+    content = [
+        f'<g transform="scale(1 .54) rotate({angle})"><g style="animation:spin {period}s linear infinite">'
+    ]
+    for k in range(22):
+        a = -0.035 * k
+        content.append(
+            dot(
+                radius * cos(a),
+                radius * sin(a),
+                2.2 - k * 0.067,
+                color,
+                f'opacity="{0.72 - k * 0.03:.2f}"',
+            )
+        )
+    content.append(
+        f'<g transform="translate({radius} 0)"><g style="animation:spin {period}s linear infinite reverse"><g transform="rotate({-angle}) scale(1 1.85185)">'
+    )
+    content.extend(
+        [dot(0, 0, size + 5, color, 'opacity=".09"'), dot(0, 0, size, color)]
+    )
+    content.append(
+        f'<g clip-path="url(#disc{index})"><g transform="rotate({[13, -6, 24, -15, 29, -2][index]})">'
+    )
+    if index in (1, 2, 5):
+        for k in range(-size, size, 4):
+            content.append(
+                f'<path d="M-33 {k}q28 12 66 0" fill="none" stroke="{"#fffbd5" if k % 3 else "#432a55"}" opacity=".46" stroke-width="{1.25 if k % 3 else 2.4}"/>'
+            )
+    else:
+        rng = Random(index)
+        for _ in range(11):
+            x, y = rng.randrange(-size, size), rng.randrange(-size, size)
+            r = rng.randrange(2, 8)
+            content += [
+                dot(x, y + 1, r, "#ffffff", 'opacity=".26"'),
+                dot(x, y, r, "#1a4054", 'opacity=".29"'),
+            ]
+    content += [
+        "</g></g>",
+        dot(0, 0, size, f"url(#atmos{index})", f'stroke="{color}" stroke-width=".85"'),
+    ]
+    if index == 1:
+        for d in [0, 3, 5]:
+            content.append(
+                f'<path transform="rotate(-15)" d="M-{size - 1} -5A{size + 15 - d} 9 0 1 0 {size - 1} -5" fill="none" stroke="#dae2ff" stroke-width="{2 if not d else 1}" opacity=".87"/>'
+            )
+    content.append(f'<g style="animation:spin {10 + index * 2}s linear infinite">')
+    for n in range(min(count, 12)):
+        a = n * tau / min(count, 12)
+        content.append(
+            dot(
+                (size + 11) * cos(a),
+                (size + 11) * sin(a),
+                2.7,
+                ICE,
+                'stroke="#405d77" stroke-width=".65"',
+            )
+        )
+    content.append("</g></g></g></g></g></g>")
+    return "".join(content), defs
 
 
 def galaxy(languages):
@@ -354,11 +611,13 @@ def galaxy(languages):
     rng = Random(48)
     p = [
         *stars(425, 220),
+        '<path fill="url(#mist)" d="M0 0H330V425H0Z"/>',
+        '<g class="moving" style="animation:shooting 12s -8s infinite linear"><path d="M727 79l145 -54 -144 57Z" fill="url(#tail)"/><circle cx="727" cy="81" r="2.5" fill="#fff3db"/></g>',
         title(36, 47, "REPOSITORY ORBITS"),
         label(
             36,
             96,
-            f"{sum(languages.values())} repositories",
+            f"{sum(languages.values())} public repos",
             23,
             ICE,
             'font-weight="bold"',
@@ -379,47 +638,40 @@ def galaxy(languages):
                 f'opacity="{rng.choice([0.2, 0.4, 0.6])}"',
             )
         )
-    defs = '<clipPath id="portrait"><circle r="35"/></clipPath>'
-    top = languages.most_common(5)
-    if len(languages) > 5:
-        top.append(("Other", sum(languages.values()) - sum(v for _, v in top)))
+    defs = """<clipPath id="portrait"><circle r="35"/></clipPath>
+    <linearGradient id="mist"><stop stop-color="#071626" stop-opacity=".98"/><stop offset=".74" stop-color="#071626" stop-opacity=".85"/><stop offset="1" stop-color="#071626" stop-opacity="0"/></linearGradient>
+    <linearGradient id="tail"><stop stop-color="#ffeebb"/><stop offset="1" stop-color="#cbf6ff" stop-opacity="0"/></linearGradient>"""
+    top = language_groups(languages)
     for i, (lang, count) in enumerate(top):
         r = 128 + i * (177 / max(1, len(top) - 1))
         p.append(
-            f'<ellipse rx="{r}" ry="{r * 0.54}" fill="none" stroke="#97d8e8" stroke-opacity=".45" stroke-dasharray="3 6"/>'
+            f'<ellipse rx="{r}" ry="{r * 0.54}" fill="none" stroke="#97d8e8" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 4"/>'
         )
     p += [
         dot(0, 0, 92, "url(#sun)"),
+        dot(
+            0,
+            0,
+            49,
+            "none",
+            'stroke="#ffc571" stroke-opacity=".45" stroke-dasharray="1 3" stroke-width="4" style="animation:spin 45s linear infinite"',
+        ),
         dot(0, 0, 39, "#ffe09d"),
-        f'<image x="-35" y="-35" width="70" height="70" clip-path="url(#portrait)" transform="rotate(11)" xlink:href="{data(ROOT / "scripts/avatar.jpg", "jpeg")}"/>',
+        f'<image x="-35" y="-35" width="70" height="70" clip-path="url(#portrait)" transform="rotate(11)" xlink:href="{avatar()}"/>',
     ]
     for i, (lang, count) in enumerate(top):
-        color = COLORS[i]
         r = 128 + i * (177 / max(1, len(top) - 1))
-        size = round(9 + 12 * sqrt(count / max(languages.values())))
-        period = 24 + i * 11
-        angle = [165, 307, 38, 218, 353, 104][i]
-        defs += f'<radialGradient id="planet{i}" cx=".28" cy=".24" r=".8"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="{color}"/><stop offset=".75" stop-color="{color}"/><stop offset="1" stop-color="#203752"/></radialGradient>'
-        p += [
-            f'<g transform="scale(1 .54) rotate({angle})"><g style="animation:spin {period}s linear infinite"><g transform="translate({r} 0)"><g style="animation:spin {period}s linear infinite reverse"><g transform="rotate({-angle}) scale(1 1.85185)">',
-            dot(0, 0, size + 6, color, 'opacity=".08"'),
-            dot(0, 0, size, f"url(#planet{i})"),
-        ]
-        if i == 1:
-            p.append(
-                f'<ellipse rx="{size + 12}" ry="6" fill="none" stroke="#cbe0ff" stroke-width="3" transform="rotate(-16)"/>'
-            )
-        p.append(f'<g style="animation:spin {8 + i * 2}s linear infinite">')
-        for n in range(min(count, 10)):
-            a = n * tau / min(count, 10)
-            p.append(dot((size + 10) * cos(a), (size + 10) * sin(a), 2.5, ICE))
-        p.append("</g></g></g></g></g></g>")
+        size = round(11 + 13 * sqrt(count / max(languages.values())))
+        angle = [168, 301, 38, 217, 349, 104][i]
+        sphere, shading = planet(i, count, r, size, angle)
+        p.append(sphere)
+        defs += shading
     p.append("</g>")
     for i, (lang, count) in enumerate(top):
-        y = 173 + i * 37
+        y = 163 + i * 36
         p += [
             dot(44, y - 6, 6, COLORS[i]),
-            label(64, y, lang[:18], 17),
+            label(64, y, lang if len(lang) <= 15 else lang[:14] + "…", 17),
             label(
                 284,
                 y,
@@ -429,11 +681,7 @@ def galaxy(languages):
                 'text-anchor="end"',
             ),
         ]
-    p.append(
-        label(
-            36, 400, "Public, non-fork repositories with a detected language", 14, DIM
-        )
-    )
+    p.append(label(36, 400, "Excludes forks and unclassified repositories", 14, DIM))
     card(
         "orbits",
         425,
@@ -465,6 +713,17 @@ def activity(days):
         ]
     for i in range(4):
         p.append(rect(38, 145 + i * 40, 884, 1, "#23405b"))
+        if i < 3:
+            p.append(
+                label(
+                    27,
+                    151 + i * 40,
+                    round(peak * (3 - i) / 3),
+                    12,
+                    DIM,
+                    'text-anchor="end"',
+                )
+            )
     path = "M" + " L".join(
         f"{38 + i * 884 / (len(recent) - 1):.1f},{265 - 117 * n / peak:.1f}"
         for i, n in enumerate(recent)
@@ -491,10 +750,12 @@ def activity(days):
             'style="animation:shine 3s infinite"',
         )
     )
-    p.append(
-        label(36, 341, f"{sum(numbers):,} contributions in {len(days)} days", 18, ICE)
-    )
+    p.append(title(36, 341, "YEARLY HEATMAP"))
     first = (date.fromisoformat(days[0]["date"]).weekday() + 1) % 7
+    palette = ["#192e48", "#235e71", "#238d95", "#33beaf", MINT]
+    p.extend([label(703, 340, "Less", 14, DIM), label(888, 340, "More", 14, DIM)])
+    for i, color in enumerate(palette):
+        p.append(rect(759 + i * 24, 327, 17, 15, color, 3))
     for i, n in enumerate(numbers):
         w, d = divmod(first + i, 7)
         p.append(
@@ -503,9 +764,7 @@ def activity(days):
                 364 + 16.8 * d,
                 13.7,
                 13.7,
-                ["#1b324b", "#226274", "#208e98", "#38c6b7", MINT][
-                    sum(n >= t for t in (1, 3, 5, 9))
-                ],
+                palette[sum(n >= t for t in (1, 3, 5, 9))],
                 3,
             )
         )
@@ -530,6 +789,139 @@ def activity(days):
     )
 
 
+def timeline():
+    records = [
+        ("Nov 2026", "Doon Linux Club", "Founder and president", MINT, 0),
+        ("Aug 2026", "CodeAnvil", "Founder", COLORS[1], 1),
+        (
+            "May–Jul 2026",
+            "Google Student Ambassador",
+            "Campus lead for #TeamGemini",
+            GOLD,
+            2,
+        ),
+        (
+            "Sep–Oct 2025",
+            "Astrophysics internship",
+            "Dark matter literature review",
+            GOLD,
+            2,
+        ),
+        ("Jan 2025", "Shastra", "Co-founder and CFO", MINT, 0),
+    ]
+    p = [
+        title(36, 44, "MILESTONES"),
+        label(920, 44, "$ git log --graph", 16, DIM, 'text-anchor="end"'),
+        rect(36, 67, 888, 1, "#274059"),
+        f'<path d="M46 105V337" fill="none" stroke="{MINT}" stroke-width="3"/>',
+        f'<path d="M46 139C46 159 68 143 68 163V267Q68 291 46 303" fill="none" stroke="{COLORS[1]}" stroke-width="3"/>',
+        f'<path d="M68 179C68 197 90 191 90 216V256Q90 282 68 282" fill="none" stroke="{GOLD}" stroke-width="3"/>',
+    ]
+    for i, (when, what, role, tint, lane) in enumerate(records):
+        x, y = 46 + lane * 22, 105 + i * 58
+        p += [
+            dot(x, y, 8, tint, 'stroke="#0c1c31" stroke-width="3"'),
+            label(124, y + 6, when, 17, tint),
+            label(295, y + 6, what, 18, ICE, 'font-weight="bold"'),
+            label(921, y + 6, role, 16, DIM, 'text-anchor="end"'),
+        ]
+        if i < 4:
+            p.append(rect(124, y + 29, 800, 1, "#1c344b"))
+        p.append(
+            f'<g transform="translate({x} {y})">'
+            + dot(
+                0,
+                0,
+                12,
+                "none",
+                f'class="moving" stroke="{tint}" stroke-width="2" style="animation:bloom 8s {i * -1.6}s linear infinite"',
+            )
+            + "</g>"
+        )
+    card("timeline", 382, "Career and community milestones, 2025–26", p)
+    mobile = [rect(62, 86, 4, 688, "#34516b")]
+    for i, (when, what, role, tint, _) in enumerate(records):
+        y = 88 + 172 * i
+        mobile.extend(
+            [
+                dot(64, y, 16, tint, 'stroke="#0c1c31" stroke-width="5"'),
+                label(115, y - 19, when, 29, tint),
+                label(115, y + 27, what, 41, ICE, 'font-weight="bold"'),
+                label(115, y + 74, role, 33, DIM),
+                f'<g transform="translate(64 {y})">'
+                + dot(
+                    0,
+                    0,
+                    24,
+                    "none",
+                    f'class="moving" stroke="{tint}" stroke-width="3" style="animation:bloom 8s {-i * 1.6}s infinite"',
+                )
+                + "</g>",
+            ]
+        )
+    card("timeline-compact", 893, "Career and community milestones, 2025–26", mobile)
+
+
+def tools():
+    icons = Path(__file__).with_name("media").joinpath("tools.json")
+    sources = json.loads(icons.read_text())
+    p = []
+    mobile = []
+    css = """@keyframes lift{0%,22%,100%{transform:translateY(0)}11%{transform:translateY(-3px)}}
+    @keyframes signal{0%,100%,23%{opacity:.09}11%{opacity:.57}}"""
+    groups = [
+        ("Languages", ["Python", "C", "C++", "Bash"]),
+        ("Web stack", ["TypeScript", "React", "Node.js", "Express"]),
+        ("Systems", ["Linux", "Git", "Docker", "Kubernetes"]),
+        ("Applied AI", ["Gemini", "Hugging Face", "Ollama", "n8n"]),
+        ("AI coding", ["Claude Code", "Codex", "Gemini CLI", "OpenCode"]),
+        ("Dev tools", ["VS Code", "Cursor", "Antigravity", "Copilot"]),
+        ("Next up", ["LangChain", "Qdrant", "LangGraph", "MLflow"]),
+    ]
+    description = ". ".join(
+        f"{category} — {', '.join(items)}" for category, items in groups
+    )
+    for row, (category, items) in enumerate(groups):
+        y = 20 + row * 89
+        tint = COLORS[row % len(COLORS)]
+        p += [dot(34, y + 33, 4.6, tint), label(53, y + 39, category, 17, ICE)]
+        if row < len(groups) - 1:
+            p.append(rect(34, y + 42, 1, 71, "#335268"))
+        mobile.append(
+            label(46, 66 + row * 276, category.upper(), 29, tint, 'letter-spacing="3"')
+        )
+        slot = 752 / len(items)
+        for j, name in enumerate(items):
+            x = round(184 + j * slot)
+            lag = -((row * 4 + j) * 0.65) % 10 - 10
+            mx, my = 40 + 447 * (j % 2), 88 + row * 276 + 98 * (j // 2)
+            mobile.extend(
+                [
+                    rect(mx, my, 431, 84, "#122840", 16),
+                    f'<g transform="translate({mx + 18} {my + 14})"><g style="animation:lift 10s {lag:.1f}s infinite"><image width="56" height="56" xlink:href="{sources[name]}"/></g></g>',
+                    label(mx + 93, my + 53, name, 35, ICE),
+                ]
+            )
+            p.extend(
+                [
+                    rect(x, y, round(slot) - 9, 68, "#10273d", 10),
+                    rect(
+                        x,
+                        y,
+                        round(slot) - 9,
+                        68,
+                        "none",
+                        10,
+                        f'stroke="{tint}" opacity=".22" style="animation:signal 10s {lag:.1f}s ease-in-out infinite"',
+                    ),
+                    f'<g transform="translate({x + 11} {y + 15})"><g style="animation:lift 10s {lag:.1f}s ease-in-out infinite"><image width="38" height="38" xlink:href="{sources[name]}"/></g></g>',
+                    label(x + 57, y + 40, name, 16, ICE),
+                ]
+            )
+    card("tools-compact", 34 + len(groups) * 276, description, mobile, css=css)
+    card("tools", 19 + len(groups) * 89, description, p, css=css)
+
+
 def main(snapshot, folder):
     info = json.loads(snapshot.read_text())
     if info["schema_version"] != 3 or info["account_id"] != 230764683:
@@ -552,10 +944,14 @@ def main(snapshot, folder):
     )
     OUT.mkdir(exist_ok=True)
     header()
+    timeline()
+    tools()
     pond(folder, languages, last, sum(d["contribution_count"] for d in days))
     activity(days[-365:])
     galaxy(languages)
 
 
 if __name__ == "__main__":
+    if "--refresh-avatar" in sys.argv[3:]:
+        refresh_avatar()
     main(Path(sys.argv[1]), Path(sys.argv[2]))

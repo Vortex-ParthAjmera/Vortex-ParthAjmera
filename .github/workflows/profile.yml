@@ -27,7 +27,9 @@ jobs:
           scale: '1'
           output-dir: koi
       - name: Build cards from Git Koi's public activity snapshot
-        run: python3 scripts/render.py "$RUNNER_TEMP/koi-snapshot.json" koi
+        run: python3 scripts/render.py "$RUNNER_TEMP/koi-snapshot.json" koi --refresh-avatar
+      - name: Check profile images and reduced-motion alternatives
+        run: python3 scripts/check.py
       - name: Publish changed artwork
         run: |
           git add -- assets
