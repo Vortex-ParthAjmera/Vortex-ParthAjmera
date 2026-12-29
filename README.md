@@ -1,25 +1,16 @@
 <p>
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/profile.svg">
-    <img src="assets/profile.svg" width="100%" alt="Parth Ajmera · Dehradun, India. A telescope looks out over a Himalayan valley at dusk.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/observatory.svg">
+    <img src="assets/observatory.svg" width="100%" alt="Parth Ajmera · Dehradun, India. A telescope looks out over a Himalayan valley at dusk.">
   </picture>
 </p>
 
 I’m **Parth**, a computer science student at Doon University. I build tools for learning algorithms, experiment with Linux desktops and work on multilingual AI applications.
 
-<p align="center">
-  <a href="https://vortex-parthajmera.github.io/"><picture>
-    <source media="(max-width: 560px)" srcset="assets/contact/portfolio-compact.svg">
-    <img src="assets/contact/portfolio.svg" alt="Portfolio">
-  </picture></a>
-  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><picture>
-    <source media="(max-width: 560px)" srcset="assets/contact/linkedin-compact.svg">
-    <img src="assets/contact/linkedin.svg" alt="LinkedIn">
-  </picture></a>
-  <a href="mailto:ajmeraparth.official@gmail.com"><picture>
-    <source media="(max-width: 560px)" srcset="assets/contact/email-compact.svg">
-    <img src="assets/contact/email.svg" alt="Email">
-  </picture></a>
+<p>
+  <a href="https://vortex-parthajmera.github.io/"><img src="assets/contact/portfolio-icon.svg" width="16" height="16" align="middle" alt="">&nbsp;Portfolio</a> ·
+  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><img src="assets/contact/linkedin-icon.svg" width="16" height="16" align="middle" alt="">&nbsp;LinkedIn</a> ·
+  <a href="mailto:ajmeraparth.official@gmail.com"><img src="assets/contact/email-icon.svg" width="16" height="16" align="middle" alt="">&nbsp;Email</a>
 </p>
 
 ## What I’m building

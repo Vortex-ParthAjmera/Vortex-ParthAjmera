@@ -27,7 +27,7 @@ def check():
             if not link.startswith("data:image/"):
                 raise ValueError(f"Expected self-contained asset in {name}")
             base64.b64decode(link.split(",", 1)[1], validate=True)
-        if path.stem in {"profile", "orbits"} and portrait not in links:
+        if path.stem in {"observatory", "orbits"} and portrait not in links:
             raise ValueError(f"Missing current GitHub portrait in {name}")
         if "still" in path.parts and (
             "animation:" in path.read_text()

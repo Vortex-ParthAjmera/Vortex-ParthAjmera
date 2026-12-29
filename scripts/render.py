@@ -247,7 +247,7 @@ def header():
         label(85, 315, "DEHRADUN  /  INDIA", 16, "#f8dfbf", 'letter-spacing="2.1"'),
     ]
     card(
-        "profile",
+        "observatory",
         390,
         "Parth Ajmera · Dehradun, India · A Himalayan observatory at dusk",
         scene,
