@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="24" viewBox="0 0 84 24">
+  <title>Portfolio</title>
+  <style>text{fill:#0969da}@media(prefers-color-scheme:dark){text{fill:#58a6ff}}</style>
+  <g transform="translate(0 4) scale(.666667)"><g fill="none" stroke="#279d9d" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20M4.5 5.6Q12 10 19.5 5.6M4.5 18.4Q12 14 19.5 18.4"/></g></g>
+  <text x="21" y="17" font-family="Arial,Helvetica,sans-serif" font-size="15">Portfolio</text>
+</svg>

@@ -199,6 +199,20 @@ def header():
     scene = [
         f'<image width="960" height="390" style="image-rendering:pixelated" xlink:href="{data(ROOT / "scripts/horizon.png", "png")}"/>'
     ]
+    # The light originates at the telescope rim in the pixel landscape.
+    defs = defs.rstrip() + """
+    <linearGradient id="beam" x1="1" y1="1" x2="0" y2="0">
+      <stop stop-color="#93faff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#89dcff" stop-opacity="0"/>
+    </linearGradient>
+    """
+    scene.append(
+        '<g class="moving" transform="translate(681 142)">'
+        '<g style="animation:scan 8s ease-in-out infinite alternate">'
+        '<path d="M-6 9 L-288 -105 L-235 -196 L6 -9Z" fill="url(#beam)"/>'
+        '<path d="M0 0 L-268 -152 L-2 2Z" fill="url(#beam)"/>'
+        '</g></g>'
+    )
     rng = Random(8)
     for i in range(46):
         x, y = rng.randrange(336, 944), rng.randrange(9, 140)
@@ -208,7 +222,7 @@ def header():
         scene.append(
             f'<path transform="translate({x} {y})" d="M{-span} 0H{span} M0 {-span}V{span}" stroke="#d5fff7" stroke-width="1.3" opacity=".78" style="animation:shine {3 + i % 6}s -{i % 7}s infinite"/>'
         )
-    for x, y, period, delay in [(610, 7, 11, 8), (850, -15, 15, 3)]:
+    for x, y, period, delay in [(610, 7, 6, 4), (920, 9, 7, 2)]:
         scene.append(
             f'<g transform="translate({x} {y})"><g class="moving" style="animation:shooting {period}s -{delay}s infinite linear"><path fill="url(#comet)" d="M0 0l110 -44 -110 46z"/>{dot(0, 1, 2, ICE)}</g></g>'
         )
@@ -240,7 +254,7 @@ def header():
         defs += f'<path id="{word}" d="{path}"/><clipPath id="cut{word}"><use xlink:href="#{word}"/></clipPath>'
         scene += [
             f'<g shape-rendering="crispEdges"><use xlink:href="#{word}" fill="#165472" y="5"/><use xlink:href="#{word}" fill="url(#{fill})"/></g>',
-            f'<g clip-path="url(#cut{word})"><path class="moving" d="M100 90h93l-80 200H20z" fill="url(#sweep)" opacity=".63" style="animation:wave 10s linear infinite"/></g>',
+            f'<g clip-path="url(#cut{word})"><path class="moving" d="M100 90h93l-80 200H20z" fill="url(#sweep)" opacity=".63" style="animation:wave 6s linear infinite"/></g>',
         ]
     scene += [
         '<path d="M54 309h18m-9 -9v18m-5 -14l10 10m0 -10l-10 10" stroke="#ffbf76" stroke-width="2"/>',
@@ -252,6 +266,7 @@ def header():
         "Parth Ajmera · Dehradun, India · A Himalayan observatory at dusk",
         scene,
         defs,
+        css="@keyframes scan{from{transform:rotate(-9deg);opacity:.4}to{transform:rotate(15deg);opacity:.9}}",
     )
 
 

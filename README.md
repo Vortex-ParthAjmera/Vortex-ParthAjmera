@@ -8,9 +8,9 @@
 I’m **Parth**, a computer science student at Doon University. I build tools for learning algorithms, experiment with Linux desktops and work on multilingual AI applications.
 
 <p>
-  <a href="https://vortex-parthajmera.github.io/"><img src="assets/contact/portfolio-icon.svg" width="16" height="16" align="middle" alt="">&nbsp;Portfolio</a> ·
-  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><img src="assets/contact/linkedin-icon.svg" width="16" height="16" align="middle" alt="">&nbsp;LinkedIn</a> ·
-  <a href="mailto:ajmeraparth.official@gmail.com"><img src="assets/contact/email-icon.svg" width="16" height="16" align="middle" alt="">&nbsp;Email</a>
+  <a href="https://vortex-parthajmera.github.io/"><img src="assets/contact/portfolio-link.svg" width="84" height="24" alt="Portfolio"></a>&nbsp;&nbsp;
+  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><img src="assets/contact/linkedin-link.svg" width="86" height="24" alt="LinkedIn"></a>&nbsp;&nbsp;
+  <a href="mailto:ajmeraparth.official@gmail.com"><img src="assets/contact/email-link.svg" width="64" height="24" alt="Email"></a>
 </p>
 
 ## What I’m building
