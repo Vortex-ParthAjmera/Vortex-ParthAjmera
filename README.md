@@ -45,6 +45,12 @@ SHAVY OS is in private development. Here’s an early look at the desktop and St
 
 As **founder and president**, I secured approval from Doon University’s School of Technology and designed a learning path from shell scripting to systems programming. I build the club website with other members.
 
+<p align="center">
+  <a href="https://doonlinuxclub.vercel.app/">
+    <img src="assets/v3/doon-linux-club.svg" width="700" alt="Visit Doon Linux Club. The homepage invites students to learn Linux and join weekly labs at Doon University.">
+  </a>
+</p>
+
 ## When should an AI assistant stop answering?
 
 In [**NutriWorld**](https://github.com/Vortex-ParthAjmera/Nutriworld-Ai-Assistant), I built an assistant for **120 products in 22 languages**. If the remote models are unavailable, a local matcher can still find products, even when someone misspells a name.
@@ -67,25 +73,25 @@ My next test is to ask the same question in Hindi and English, then remove the p
 My [Git Koi](https://github.com/yalongwastaken/git-koi) grows with my contributions. The squares show the last 14 complete days in UTC.
 
 <p>
-  <a href="https://raw.githubusercontent.com/Vortex-ParthAjmera/Vortex-ParthAjmera/main/assets/v3/activity.svg">
+  <a href="https://raw.githubusercontent.com/Vortex-ParthAjmera/Vortex-ParthAjmera/main/assets/v3/midnight-city.svg">
     <picture>
-      <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/still/activity-compact.svg">
-      <source media="(max-width: 560px)" srcset="assets/v3/activity-compact.svg">
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/still/activity.svg">
-      <img src="assets/v3/activity.svg" width="100%" alt="A year of contributions as a city, followed by a 90-day chart and a yearly heatmap. Each building represents one day. Taller buildings mean more contributions.">
+      <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/still/midnight-city-compact.svg">
+      <source media="(max-width: 560px)" srcset="assets/v3/midnight-city-compact.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/still/midnight-city.svg">
+      <img src="assets/v3/midnight-city.svg" width="100%" alt="A year of contributions as a city, followed by a 90-day chart and a yearly heatmap. Each building represents one day. Taller buildings mean more contributions.">
     </picture>
   </a>
 </p>
 
-Each building is one day. Taller buildings mean more contributions. Parks mark days with no recorded activity.
+Each building represents one day. The taller it rises, the more I contributed.
 
 <p>
-  <picture>
-    <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/v3/still/orbits-compact.svg">
-    <source media="(max-width: 560px)" srcset="assets/v3/orbits-compact.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/still/orbits.svg">
-    <img src="assets/v3/orbits.svg" width="100%" alt="Each planet represents a programming language. Each moon represents a public, non-fork repository with that primary language.">
-  </picture>
+  <a href="https://raw.githubusercontent.com/Vortex-ParthAjmera/Vortex-ParthAjmera/main/assets/v3/solar-system.svg">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/v3/still/solar-system.svg">
+      <img src="assets/v3/solar-system.svg" width="100%" alt="Language planets orbit my avatar. The legend shows the share of public, non-fork repositories by primary language.">
+    </picture>
+  </a>
 </p>
 
 **Repositories** · [IMC Prosperity](https://github.com/Vortex-ParthAjmera/Prosperity4_Interstellar) · [NutriWorld](https://github.com/Vortex-ParthAjmera/Nutriworld-Ai-Assistant) · [Kaizen DSA Dojo](https://github.com/Vortex-ParthAjmera/Kaizen-DSA_Dojo) · [Neural Task Manager](https://github.com/Vortex-ParthAjmera/Neural-Task-Manager) · [Smart Waste](https://github.com/Vortex-ParthAjmera/Smart-Waste-Ecosystem)

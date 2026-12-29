@@ -1,6 +1,6 @@
 # Midnight Observatory
 
-The profile uses artwork in `assets/v3/`. Keep the README, the renderer and the capture script on the same directory when changing designs. The pond, city, orbit map, skills and timeline all have compact and desktop versions. Every animation has a still alternative. Select the city or skills to open the full-size artwork.
+The profile uses artwork in `assets/v3/`. Keep the README, the renderer and the capture script on the same directory when changing designs. The pond, city, skills and timeline have compact and desktop versions. The city and solar system use the V2 designs. Every animation has a still alternative. Select the city, solar system or skills to open the full-size artwork.
 
 ## Daily refresh
 
@@ -21,7 +21,7 @@ python3 scripts/check.py
 git diff --stat -- assets
 ```
 
-The moving telescope, road lights, facades and train are drawn in `scenery.py`. The landscape generator supplies the static mountain background.
+The moving telescope and road lights are drawn in `scenery.py`. The city and planets are drawn in `render.py`. The landscape generator supplies the static mountain background.
 
 Omit `--refresh-avatar` to work offline with an existing snapshot and koi. Run `python3 scripts/landscape.py` before rendering if you change the original pixel landscape.
 
@@ -29,11 +29,13 @@ Omit `--refresh-avatar` to work offline with an existing snapshot and koi. Run `
 
 - The pond shows the lifetime total and consecutive active days ending on its displayed date. The 14 squares run from oldest to newest. Dark squares mean zero contributions, mint means one to four, and gold means five or more. The current partial UTC day is excluded. Git Koi chooses the fish pigments and swimming behavior.
 - The city and heatmap share a 365-day calendar. Each day occupies a lot. Built lots use the square root of activity to set tower height. Roof colors distinguish 1–2, 3–8 and 9+ contributions. The line chart uses the last 90 completed days.
-- The orbit map counts each distinct public non-fork repository with a detected language once, including contributions to repositories recognized by Git Koi. Each moon represents one repository. The five most common languages get planets and the rest share one. The legend only names curated examples whose numeric IDs appear in the public snapshot.
+- The orbit map counts each distinct public non-fork repository with a detected language once, including contributions to repositories recognized by Git Koi. The five most common languages get planets and the rest share one. The legend shows each group’s percentage, with up to twelve moons drawn per planet.
 - Tools and milestones are curated in `render.py`. Mobile readers get compact versions. Every animated card has a still alternative.
 - The tool icons come from [Devicon](https://github.com/devicons/devicon), [Simple Icons](https://github.com/simple-icons/simple-icons) and [Lobe Icons](https://github.com/lobehub/lobe-icons). License notices for Git Koi and Devicon are included here.
 
 ## Project previews
+
+The Doon Linux Club preview is a static screenshot of the signed-out homepage in a rounded frame. The daily artwork refresh leaves it unchanged.
 
 [Capture public CodeAnvil preview](../.github/workflows/demo.yml) records the public beta and a guided bubble sort example on the first day of each month or by manual dispatch. It runs with read-only access and uploads a candidate for review. Check that the website still fits the capture area before replacing the two CodeAnvil files under `assets/v3`. A layout change, login screen or error page should never automatically replace the profile demo.
 
