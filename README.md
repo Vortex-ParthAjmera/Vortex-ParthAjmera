@@ -1,249 +1,96 @@
-<div align="center">
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/profile.svg">
+    <img src="assets/profile.svg" width="100%" alt="Parth Ajmera · CodeAnvil and Doon Linux Club · Dehradun, India">
+  </picture>
+</p>
 
-<!-- Typing SVG Header -->
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=700&size=32&pause=1000&color=A78BFA&center=true&vCenter=true&width=800&lines=Hello%2C+Universe+%F0%9F%8C%8C;I'm+Parth+Ajmera;Student+%E2%80%A2+Co-Founder+%E2%80%A2+Researcher;Building+at+the+edge+of+code+%26+cosmos)](https://git.io/typing-svg)
+# Hi, I’m Parth Ajmera
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f0c29,50:302b63,100:24243e&height=120&section=header" width="100%"/>
+I’m building **CodeAnvil** so students can pause an algorithm, step through the code and see exactly when a data structure changes.
 
-</div>
+I study computer science at Doon University in Dehradun, India, where I founded and now lead the **Doon Linux Club**. Most of my work here involves Linux, developer tools and multilingual AI applications.
 
-<div align="center">
+[Portfolio](https://vortex-parthajmera.github.io/) · [LinkedIn](https://www.linkedin.com/in/ajmeraparthofficial/) · [Email](mailto:ajmeraparth.official@gmail.com)
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/parth-ajmera)
-&nbsp;
-[![GitHub](https://img.shields.io/badge/GitHub-A78BFA?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Vortex-ParthAjmera)
-&nbsp;
-[![Portfolio](https://img.shields.io/badge/Portfolio-24243e?style=for-the-badge&logo=vercel&logoColor=A78BFA)](https://vortex-parthajmera.github.io/)
-&nbsp;
-[![Gmail](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:parthajmera.inquiries@gmail.com)
-&nbsp;
-![Profile Views](https://komarev.com/ghpvc/?username=Vortex-ParthAjmera&label=profile+views&color=A78BFA&style=for-the-badge)
+## What I’m building
 
-</div>
+**[Try the CodeAnvil beta](https://codeanvil-gamma.vercel.app/)**
 
----
+<p align="center">
+  <a href="https://codeanvil-gamma.vercel.app/">
+    <img src="assets/codeanvil.svg" width="740" alt="Open the CodeAnvil beta. The homepage shows an interactive 3D view of binary search.">
+  </a>
+</p>
 
-## `> whoami`
+**SHAVY OS** · I’m building a Linux distribution where applications can share a local AI service over D-Bus.
 
-```python
-parth_ajmera = {
-    "name"          : "Parth Ajmera",
-    "location"      : "Dehradun, Uttarakhand, India 🇮🇳",
-    "university"    : "Doon University — B.Tech CSE",
-    "roles"         : ["Student", "Co-Founder @ Shastra", "Astrophysics Researcher"],
-    "building"      : "Shastra — a next-gen tech venture",
-    "researching"   : "Dark Matter · Quantum Computing · AI × Science",
-    "competing"     : ["GSoC", "The Big Code 2026", "Competitive Programming"],
-    "leading"       : "Cell of Technical Outreach (CTO) @ Doon University",
-    "languages"     : ["English", "Hindi", "日本語 (learning)"],
-    "currently"     : "Bridging the gap between code and cosmos",
-    "fun_fact"      : "I wrote a research paper on Dark Matter before my 2nd semester."
-}
-```
+*I keep the CodeAnvil and SHAVY OS repositories private for security reasons.*
 
----
+**[Doon Linux Club](https://doonlinuxclub.vercel.app/)** · As **founder and president**, I lead the club at Doon University and design a learning path from shell scripting to systems programming. I also work with fellow club members to build and maintain our website.
 
-## 🌌 About Me
+## GitHub activity
 
-> *"The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself."*
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/pond.svg">
+    <img src="assets/pond.svg" width="100%" alt="A swimming koi beside my lifetime GitHub contribution count and repository language colors.">
+  </picture>
+</p>
 
-I operate at the intersection of **systems thinking**, **applied AI**, and **fundamental science**. As a first-year CS student, I've co-founded a startup, authored astrophysics research, founded a technical outreach cell at my university, and competed at national-level coding events — because I believe the best builders are also the most curious explorers.
+My [Git Koi](https://github.com/yalongwastaken/git-koi) grows with my contributions. Its colors come from the languages I use, and its fins change with my streaks.
 
-- 🚀 **Co-Founder** of **Shastra** — building at the frontier of technology
-- 🔭 **Astrophysics Researcher** — exploring Dark Matter and cosmological enigmas  
-- 🧠 **Technical Leader** — founded the *Cell of Technical Outreach (CTO)* at Doon University to grow the tech community around me
-- ⚡ **Competitive Programmer** — preparing for GSoC and national-level coding competitions
-- 🌐 **Community Builder** — participated in high-level summits including Impact AI Summit
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/activity.svg">
+    <img src="assets/activity.svg" width="100%" alt="Contribution city followed by my 90-day contribution graph and yearly heatmap. Taller buildings and brighter squares mean more contributions.">
+  </picture>
+</p>
 
----
+Each building represents one day. The taller it rises, the more I contributed.
 
-## 🛠️ Tech Stack & Interests
+## When the model doesn’t know
 
-**Core Languages**
+While building [Medicos AI](https://github.com/Vortex-ParthAjmera/AI-Driven-Public-Health-Whatsapp-and-SMS-Chatbot-for-Disease-Awareness), a public health chatbot for WhatsApp, SMS and the web, I found that the model sometimes gave answers its sources didn’t support. I restricted it to a verified knowledge base, revised the prompts and added an escalation path for low-confidence responses.
 
-![C](https://img.shields.io/badge/C-00599C?style=flat-square&logo=c&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+That left me with a question I’d like to explore further. **How should a system respond when it doesn’t have enough evidence to answer?**
 
-**AI / ML**
+In [NutriWorld](https://github.com/Vortex-ParthAjmera/Nutriworld-Ai-Assistant), I worked on a different failure case. The assistant supports 22 languages and falls back to Hugging Face when Gemini is unavailable.
 
-![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+## Tools I use
 
-**Systems & Tools**
+<p>
+  <img src="assets/tools.svg" width="100%" alt="Languages and scripting — Python, C, C++ and Bash. Systems — Linux, Git, Docker and Kubernetes. AI and automation — Gemini, Hugging Face and n8n.">
+</p>
 
-![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
-![VS Code](https://img.shields.io/badge/VS%20Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)
+I’m learning **Rust**, **PyTorch** and **reinforcement learning**.
 
-**Exploring**
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/orbits.svg">
+    <img src="assets/orbits.svg" width="100%" alt="Language planets orbit my avatar. Each planet represents a primary language across public, non-fork repositories with a detected language.">
+  </picture>
+</p>
 
-![Quantum](https://img.shields.io/badge/Quantum%20Computing-A78BFA?style=flat-square&logo=ibm&logoColor=white)
-![Computer Architecture](https://img.shields.io/badge/Computer%20Architecture-302b63?style=flat-square&logo=intel&logoColor=white)
-![OS](https://img.shields.io/badge/Operating%20Systems-24243e?style=flat-square&logo=linux&logoColor=white)
+## Beyond the code
 
----
+- **Doon Linux Club** · In November 2026, I secured approval to launch the club under Doon University’s School of Technology.
+- **Shastra** · Co-founder and CFO since January 2025. I work on budgets, forecasting and capital allocation.
+- **Google Student Ambassador** · I led the #TeamGemini initiative on campus from May to July 2026.
+- **[IMC Prosperity 4](https://github.com/Vortex-ParthAjmera/Prosperity4_Interstellar)** · Our team finished in the top 19% globally in algorithmic trading.
+- **Big Code 2026** · I placed in the top 1,500 globally in competitive programming.
 
-## 🚀 What I'm Building
+<details>
+<summary><strong>Education, research and writing</strong></summary>
 
-<table>
-<tr>
-<td width="50%" valign="top">
+I’m pursuing a B.Tech in Computer Science and Engineering at Doon University. I expect to graduate in 2029. **CGPA 9.05/10.**
 
-### ⚡ Shastra
-> *Co-Founded startup*
+During my 2025 astrophysics internship with Ethical Edufabrica × IIT Guwahati, I reviewed observational evidence and theoretical models for *Shadows of the Cosmos: The Dark Matter Enigma*. The review is unpublished.
 
-A technology venture being built from the ground up. Shastra is focused on creating real-world impact through innovative solutions — more details dropping soon.
+Outside engineering, I’ve written six articles on culture and spirituality for *Sanatan Yatra*.
 
-`Startup` `Co-Founder` `Building`
+</details>
 
-</td>
-<td width="50%" valign="top">
+## Get in touch
 
-### 📡 Cell of Technical Outreach
-> *Founded @ Doon University*
-
-An initiative I founded to drive technical literacy and create a thriving builder community on campus — running workshops, events, and connecting students to the broader tech ecosystem.
-
-`Leadership` `Community` `Outreach`
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🔭 Astrophysics Research
-> *Independent Research*
-
-Authored research exploring the fundamental mysteries of our cosmos. Currently working on the intersection of AI/ML and astrophysical modelling.
-
-`Dark Matter` `Cosmology` `AI × Science`
-
-</td>
-<td width="50%" valign="top">
-
-### 🏆 Competitive Programming
-> *GSoC · The Big Code 2026*
-
-Preparing for Google Summer of Code and actively competing in national-level coding contests. Low-level systems (C, OS, Architecture) are my arena.
-
-`GSoC` `Algorithms` `Systems`
-
-</td>
-</tr>
-</table>
-
----
-
-## 📊 GitHub Stats
-
-<div align="center">
-
-<img height="170em" src="https://github-readme-stats.vercel.app/api?username=Vortex-ParthAjmera&show_icons=true&theme=tokyonight&hide_border=true&title_color=A78BFA&icon_color=A78BFA&include_all_commits=false&count_private=false&bg_color=0f0c29"/>
-&nbsp;
-<img height="170em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Vortex-ParthAjmera&layout=compact&langs_count=7&theme=tokyonight&hide_border=true&title_color=A78BFA&bg_color=0f0c29&hide=jupyter%20notebook"/>
-
-</div>
-
-<div align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com?user=Vortex-ParthAjmera&theme=tokyonight&hide_border=true&ring=A78BFA&fire=A78BFA&currStreakLabel=A78BFA&background=0f0c29&dates=8892b0&sideLabels=c0caf5"/>
-</div>
-
-### ✍️ Random Dev Quote
-<div align="center">
-
-![](https://quotes-github-readme.vercel.app/api?type=vertical&theme=merko)
-
-</div>
-
-### 🔝 Top Contributed Repo
-<div align="center">
-
-![](https://github-contributor-stats.vercel.app/api?username=Vortex-ParthAjmera&limit=5&theme=tokyonight&combine_all_yearly_contributions=true)
-
-</div>
-
----
-
-## 🏅 Certifications
-
-<div align="center">
-
-[![LinkedIn](https://img.shields.io/badge/View%20All%20Certifications-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ajmeraparthofficial/details/certifications/)
-
-| Certification | Issuer | Date | Topics |
-|---|---|---|---|
-| 🤖 Google AI Professional Cert | Google | Feb 2026 | Applied AI · GenAI · 150+ Employer Consortium |
-| 🔷 Applied Skills: Create an AI Agent | Microsoft | Feb 2026 | Azure AI Foundry · Agentic Workflows · RAG · Copilot Studio |
-| 🟠 Claude Code in Action | Anthropic | Mar 2026 | Claude Code · MCP · Tool Use · Hooks · GitHub Integration |
-| ☁️ AWS AI Practitioner Path | Amazon Web Services | Oct 2025 | Cloud AI · ML Foundations · SageMaker · Bedrock · PartyRock |
-| 📊 McKinsey Forward Program | McKinsey & Company | Oct 2025 | Structured Thinking · Strategy · Problem Solving · 500K+ Alumni |
-| 🌟 Gemini for Developers | Google DeepMind | May 2026 | Gemini API · Multimodal AI · Dev Tooling · Function Calling |
-
-*+ Azure AI (NLP · Vision · Document Intelligence) · Google GenAI Leader · Duke Agile Specialization · Wharton Quantitative Modeling*
-
-</div>
-
----
-
-## 🚀 Featured Projects
-
-<div align="center">
-
-<a href="https://github.com/Vortex-ParthAjmera/AI-Driven-Public-Health-Whatsapp-and-SMS-Chatbot-for-Disease-Awareness">
-  <img align="center" src="https://github-readme-stats.vercel.app/api/pin/?username=Vortex-ParthAjmera&repo=AI-Driven-Public-Health-Whatsapp-and-SMS-Chatbot-for-Disease-Awareness&theme=tokyonight&hide_border=true&title_color=A78BFA&icon_color=A78BFA&bg_color=0f0c29"/>
-</a>
-&nbsp;
-<a href="https://github.com/Vortex-ParthAjmera/Quiz-System-Interface-KBC-">
-  <img align="center" src="https://github-readme-stats.vercel.app/api/pin/?username=Vortex-ParthAjmera&repo=Quiz-System-Interface-KBC-&theme=tokyonight&hide_border=true&title_color=A78BFA&icon_color=A78BFA&bg_color=0f0c29"/>
-</a>
-
-</div>
-
----
-
-## 📈 Activity
-
-<div align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=Vortex-ParthAjmera&theme=tokyo-night&hide_border=true&color=A78BFA&line=A78BFA&point=ffffff&area=true&area_color=302b63&bg_color=0f0c29" width="100%"/>
-</div>
-
----
-
-
-
-## 🎯 2026 Goals
-
-```
-[ ] Google Summer of Code (GSoC) ..................... 🔄 In Progress
-[ ] The Big Code 2026 ................................ 🔄 Competing  
-[ ] Scale Shastra — first major milestone ............ 🔄 Building
-[ ] Expand CTO cell across Doon University ........... 🔄 Growing
-[ ] Publish next research paper ...................... 🔄 Researching
-[ ] Advance Japanese proficiency ..................... 🔄 学習中
-```
-
----
-
-## 🌍 Beyond the Terminal
-
-```
-🔭  Astrophysics & Dark Matter          🧮  Quantum Computing
-🤖  AI × Public Health                  📖  Sanatan Yatra (Writing)
-🎌  Japanese Language & Culture         🏔️  Dehradun, Uttarakhand
-⚡  Supercomputers & Low-level Systems  🌐  Impact AI Summit
-```
-
----
-
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0,0f0c29,302b63,A78BFA&height=100&section=footer&fontColor=fff" width="100%"/>
-
-</div>
-
-<div align="center">
-  <sub><i>"The universe is under no obligation to make sense to you — but you are under every obligation to make sense of it."</i></sub>
-</div>
+If you teach algorithms, build Linux tools or work on multilingual AI, [email me](mailto:ajmeraparth.official@gmail.com). Which algorithm do you wish you could have stepped through when you first learned it?
