@@ -89,7 +89,7 @@ def pine(im, rng, x, y, h, c):
 
 
 def station(im):
-    """Ribbed dome, slit, telescope, service wing and antenna mast."""
+    """Ribbed dome, slit, service wing and antenna mast."""
     dark, steel, edge = "051328", "1d3a56", "6595ae"
     im.box(526, 211, 157, 31, dark)
     im.box(510, 222, 170, 26, dark)
@@ -140,21 +140,7 @@ def station(im):
     for y in [156, 169, 173]:
         w = round(sqrt(55**2 - (174 - y) ** 2))
         im.line(619 - w, y, 619 + w, y, steel)
-    # Telescope barrel and aperture ring pointing up the valley.
-    for x in range(541, 611):
-        for y in range(100, 165):
-            dx, dy = 601 - x, 148 - y
-            k = (dx + 0.65 * dy) / 1.4225
-            t = dy - 0.65 * dx
-            if 0 <= k <= 50 and abs(t) < (12 if k < 34 else 15):
-                c = dark if t < 1 else steel if t < 6 else "547d99"
-                if int(k) in (5, 6, 27, 28, 35, 46, 49):
-                    c = "061428"
-                if int(k) in (37, 48):
-                    c = "90b9c9"
-                im.put(x, y, c)
-    im.line(556, 105, 599, 134, "8ebcd0")
-    im.line(546, 125, 557, 104, "f6dbac")
+    # The pivot and optical tube are separate layers in the animated header.
     im.box(559, 174, 120, 3, dark)
     for x in range(560, 680, 8):
         im.box(x, 166, 1, 8, dark)

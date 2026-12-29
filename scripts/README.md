@@ -1,6 +1,6 @@
 # Midnight Observatory
 
-The profile uses artwork in `assets/v2/`. Keep the README, the renderer and the capture script on the same directory when changing designs. The city and skills each have desktop, compact, animated and reduced-motion versions. Selecting either card opens the full-size artwork.
+The profile uses artwork in `assets/v3/`. Keep the README, the renderer and the capture script on the same directory when changing designs. The pond, city, orbit map, skills and timeline all have compact and desktop versions. Every animation has a still alternative. Select the city or skills to open the full-size artwork.
 
 ## Daily refresh
 
@@ -21,19 +21,21 @@ python3 scripts/check.py
 git diff --stat -- assets
 ```
 
+The moving telescope, road lights, facades and train are drawn in `scenery.py`. The landscape generator supplies the static mountain background.
+
 Omit `--refresh-avatar` to work offline with an existing snapshot and koi. Run `python3 scripts/landscape.py` before rendering if you change the original pixel landscape.
 
 ## Reading the artwork
 
-- The pond shows the lifetime total through its displayed date. Its bar follows the language colors in the orbit map. Git Koi chooses the actual fish pigments and swimming behavior.
+- The pond shows the lifetime total and consecutive active days ending on its displayed date. The 14 squares run from oldest to newest. Dark squares mean zero contributions, mint means one to four, and gold means five or more. The current partial UTC day is excluded. Git Koi chooses the fish pigments and swimming behavior.
 - The city and heatmap share a 365-day calendar. Each day occupies a lot. Built lots use the square root of activity to set tower height. Roof colors distinguish 1–2, 3–8 and 9+ contributions. The line chart uses the last 90 completed days.
-- The orbit map counts each distinct public non-fork repository with a detected language once, including contributions to repositories recognized by Git Koi. Each moon represents a repository, capped at twelve per planet. Percentages are rounded.
+- The orbit map counts each distinct public non-fork repository with a detected language once, including contributions to repositories recognized by Git Koi. Each moon represents one repository. The five most common languages get planets and the rest share one. The legend only names curated examples whose numeric IDs appear in the public snapshot.
 - Tools and milestones are curated in `render.py`. Mobile readers get compact versions. Every animated card has a still alternative.
 - The tool icons come from [Devicon](https://github.com/devicons/devicon), [Simple Icons](https://github.com/simple-icons/simple-icons) and [Lobe Icons](https://github.com/lobehub/lobe-icons). License notices for Git Koi and Devicon are included here.
 
 ## Project previews
 
-[Capture public CodeAnvil preview](../.github/workflows/demo.yml) records the public beta and a guided bubble sort example on the first day of each month or by manual dispatch. It runs with read-only access and uploads a candidate for review. Check that the website still fits the capture area before replacing the two CodeAnvil files under `assets/v2`. A layout change, login screen or error page should never automatically replace the profile demo.
+[Capture public CodeAnvil preview](../.github/workflows/demo.yml) records the public beta and a guided bubble sort example on the first day of each month or by manual dispatch. It runs with read-only access and uploads a candidate for review. Check that the website still fits the capture area before replacing the two CodeAnvil files under `assets/v3`. A layout change, login screen or error page should never automatically replace the profile demo.
 
 To capture locally with a current Node.js installation, run from the repository root.
 

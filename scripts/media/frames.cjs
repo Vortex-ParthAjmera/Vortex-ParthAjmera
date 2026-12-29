@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const dir = process.argv[2];
-const output = process.argv[3] || 'assets/v2';
+const output = process.argv[3] || 'assets/v3';
 fs.mkdirSync(path.join(output, 'still'), {recursive:true});
 
 function frame(name, src, height, caption, animated) {

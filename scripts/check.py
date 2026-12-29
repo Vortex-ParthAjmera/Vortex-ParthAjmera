@@ -15,7 +15,9 @@ def check():
     if not sources or any(not src.startswith(prefix) for src in sources):
         raise ValueError(f"All artwork must come from {prefix}")
     icons = json.loads((ROOT / "scripts/media/tools.json").read_text())
-    summaries = {"activity": set(), "tools": set()}
+    summaries = {
+        key: set() for key in ("activity", "tools", "pond", "orbits", "timeline")
+    }
     for card in summaries:
         for version in ("", "still/"):
             for size in ("", "-compact"):
@@ -37,14 +39,14 @@ def check():
             if not link.startswith("data:image/"):
                 raise ValueError(f"Expected self-contained asset in {name}")
             base64.b64decode(link.split(",", 1)[1], validate=True)
-        if path.stem in {"observatory", "orbits"} and portrait not in links:
+        card = path.stem.removesuffix("-compact")
+        if card in {"observatory", "orbits"} and portrait not in links:
             raise ValueError(f"Missing current GitHub portrait in {name}")
         if "still" in path.parts and (
             "animation:" in path.read_text()
             or any(link.startswith("data:image/gif") for link in links)
         ):
             raise ValueError(f"Still card contains motion in {name}")
-        card = path.stem.removesuffix("-compact")
         if card in summaries:
             summaries[card].add(root.findtext("{*}title"))
         if card == "activity":
@@ -57,9 +59,18 @@ def check():
                 raise ValueError(f"Unexpected section order in {name}")
             if "still" not in path.parts and "animation:rise " not in path.read_text():
                 raise ValueError(f"Missing tower animation in {name}")
+        if card == "orbits":
+            moons = root.findall('.//{*}circle[@class="moon"]')
+            total = sum(
+                int(x) for x in re.findall(r" (\d+)(?:,|$)", root.findtext("{*}title"))
+            )
+            if len(moons) != total:
+                raise ValueError(f"Repository and moon totals differ in {name}")
         if card == "tools":
             labels = {el.text for el in root.findall(".//{*}text")}
-            if not set(icons).issubset(labels) or not set(icons.values()).issubset(links):
+            if not set(icons).issubset(labels) or not set(icons.values()).issubset(
+                links
+            ):
                 raise ValueError(f"Missing skills or logos in {name}")
     if any(len(titles) != 1 for titles in summaries.values()):
         raise ValueError("Desktop and compact artwork disagree")

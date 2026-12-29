@@ -12,8 +12,10 @@ from pathlib import Path
 from random import Random
 from xml.etree import ElementTree
 
+import scenery
+
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets" / "v2"
+OUT = ROOT / "assets" / "v3"
 MINT, ICE, DIM, GOLD = "#5aebcf", "#ecf6ff", "#9ab5cc", "#ffb681"
 COLORS = ["#65ebd4", "#8dadff", "#ffb47e", "#d0a3ff", "#f4809b", "#ffdf86"]
 DEFS = """
@@ -31,7 +33,6 @@ text{font-family:'DejaVu Sans Mono',monospace}
 @keyframes drive{0%{transform:translateX(0);opacity:0}4%,96%{opacity:1}100%{transform:translateX(800px);opacity:0}}
 @keyframes shine{50%{opacity:.28}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes rise{0%,2%{transform:scaleY(.04)}13%,93%{transform:scaleY(1)}100%{transform:scaleY(.04)}}
 @keyframes wave{from{transform:translateX(-800px)}to{transform:translateX(820px)}}
 @keyframes bloom{0%{opacity:0;transform:scale(.2)}20%{opacity:.7}100%{opacity:0;transform:scale(1.5)}}
 @keyframes shooting{0%,65%{opacity:0;transform:translate(0,0)}70%{opacity:1}85%,100%{opacity:0;transform:translate(-360px,140px)}}
@@ -199,20 +200,10 @@ def header():
     scene = [
         f'<image width="960" height="390" style="image-rendering:pixelated" xlink:href="{data(ROOT / "scripts/horizon.png", "png")}"/>'
     ]
-    # The light originates at the telescope rim in the pixel landscape.
-    defs = defs.rstrip() + """
-    <linearGradient id="beam" x1="1" y1="1" x2="0" y2="0">
-      <stop stop-color="#93faff" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#89dcff" stop-opacity="0"/>
-    </linearGradient>
-    """
-    scene.append(
-        '<g class="moving" transform="translate(681 142)">'
-        '<g style="animation:scan 8s ease-in-out infinite alternate">'
-        '<path d="M-6 9 L-288 -105 L-235 -196 L6 -9Z" fill="url(#beam)"/>'
-        '<path d="M0 0 L-268 -152 L-2 2Z" fill="url(#beam)"/>'
-        '</g></g>'
-    )
+    climb, lights = scenery.road_lamps()
+    scene.extend(scenery.clouds())
+    scene.extend(scenery.night_sky())
+    scene += [scenery.telescope(), lights]
     rng = Random(8)
     for i in range(46):
         x, y = rng.randrange(336, 944), rng.randrange(9, 140)
@@ -254,11 +245,11 @@ def header():
         defs += f'<path id="{word}" d="{path}"/><clipPath id="cut{word}"><use xlink:href="#{word}"/></clipPath>'
         scene += [
             f'<g shape-rendering="crispEdges"><use xlink:href="#{word}" fill="#165472" y="5"/><use xlink:href="#{word}" fill="url(#{fill})"/></g>',
-            f'<g clip-path="url(#cut{word})"><path class="moving" d="M100 90h93l-80 200H20z" fill="url(#sweep)" opacity=".63" style="animation:wave 6s linear infinite"/></g>',
+            f'<g clip-path="url(#cut{word})"><path class="moving" d="M100 90h93l-80 200H20z" fill="url(#sweep)" opacity=".63" style="animation:wave 12s -5s linear infinite"/></g>',
         ]
     scene += [
         '<path d="M54 309h18m-9 -9v18m-5 -14l10 10m0 -10l-10 10" stroke="#ffbf76" stroke-width="2"/>',
-        label(85, 315, "DEHRADUN  /  INDIA", 16, "#f8dfbf", 'letter-spacing="2.1"'),
+        label(85, 315, "DEHRADUN  /  INDIA", 17, "#fff1d7", 'letter-spacing="2.1"'),
     ]
     card(
         "observatory",
@@ -266,11 +257,16 @@ def header():
         "Parth Ajmera · Dehradun, India · A Himalayan observatory at dusk",
         scene,
         defs,
-        css="@keyframes scan{from{transform:rotate(-9deg);opacity:.4}to{transform:rotate(15deg);opacity:.9}}",
+        css=scenery.HEADER_CSS + climb,
     )
 
 
-def pond(folder, languages, day, total):
+def pond(folder, days, day, total, *, compact=False):
+    streak = 0
+    for record in reversed(days):
+        if not record["contribution_count"]:
+            break
+        streak += 1
     behavior = (
         (folder / "koi-line.txt")
         .read_text()
@@ -384,19 +380,6 @@ def pond(folder, languages, day, total):
         p.append(
             f'<g transform="translate({x} {y}) rotate({i * 78})"><path d="M-9 0 Q0 -8 10 0 Q0 8 -9 0" fill="#fdb579" opacity=".85" style="animation:current 9s -{i}s infinite ease-in-out"/></g>'
         )
-    p += [
-        title(38, 51, "GITHUB ACTIVITY"),
-        label(36, 125, f"{total:,}", 60, ICE, 'font-weight="bold"'),
-        label(39, 156, "Lifetime contributions", 18, MINT),
-        rect(40, 187, 239, 1, "#23505f"),
-        label(40, 222, "Repository languages", 16, ICE),
-        label(40, 306, day.strftime("Through %d %b %Y"), 15, DIM),
-    ]
-    x = 40
-    for i, (_, n) in enumerate(language_groups(languages)):
-        width = round(240 * n / sum(languages.values()))
-        p.append(rect(x, 242, max(1, width - 3), 10, COLORS[i], 3))
-        x += width
     # Feeding and resting loops stay centered. The other paths need the full pond.
     calm = behavior in {"Surface feeding", "Rest", "Deep rest"}
     width = 832 if calm else 650
@@ -406,10 +389,48 @@ def pond(folder, languages, day, total):
         p.append(
             f'<image class="{cls}" display="{display}" x="{628 - width // 2}" y="{cy - height // 2}" width="{width}" height="{height}" style="image-rendering:pixelated" xlink:href="{data(folder / ("koi." + ext), ext)}"/>'
         )
+    if compact:
+        # Reframe the same pond above the numbers, at a useful reading size.
+        p = [
+            '<svg width="960" height="500" overflow="hidden">',
+            '<g transform="translate(-475 -22) scale(1.52)">',
+            *p,
+            "</g></svg>",
+            rect(0, 500, 960, 280, "#0b2031"),
+            rect(40, 500, 880, 2, "#286365"),
+            label(40, 600, f"{total:,}", 75, ICE, 'font-weight="bold"'),
+            label(40, 649, "Lifetime contributions", 31, MINT),
+            label(530, 600, streak, 75, ICE, 'font-weight="bold"'),
+            label(530, 649, "Days in a row", 31, MINT),
+            label(40, 731, day.strftime("Through %d %b %Y"), 30, "#b9d5de"),
+        ]
+    else:
+        p += [
+            title(38, 51, "GITHUB ACTIVITY"),
+            label(36, 130, f"{total:,}", 68, ICE, 'font-weight="bold"'),
+            label(39, 162, "Lifetime contributions", 18, MINT),
+            rect(40, 190, 249, 1, "#356273"),
+            label(
+                39,
+                235,
+                f"{streak:,} days in a row" if streak != 1 else "1 active day",
+                22,
+                ICE,
+                'font-weight="bold"',
+            ),
+            label(40, 307, day.strftime("Through %d %b %Y"), 16, "#b9d5de"),
+        ]
+    for i, record in enumerate(days[-14:]):
+        n = record["contribution_count"]
+        tint = "#24505c" if not n else MINT if n < 5 else GOLD
+        if compact:
+            p.append(rect(530 + 28 * i, 707, 21, 21, tint, 4))
+        else:
+            p.append(rect(40 + 18 * i, 255, 13, 13, tint, 3))
     card(
-        "pond",
-        362 if calm else 400,
-        f"{total:,} lifetime GitHub contributions through {day}",
+        "pond-compact" if compact else "pond",
+        780 if compact else 362 if calm else 400,
+        f"{total:,} lifetime GitHub contributions, {streak} consecutive days through {day}",
         p,
         defs,
         "depth",
@@ -429,18 +450,13 @@ def city(days, *, compact=False):
     counts = [d["contribution_count"] for d in days]
     peak = max(1, max(counts))
     first = (date.fromisoformat(days[0]["date"]).weekday() + 1) % 7
-    defs = """
-    <linearGradient id="night" x2="0" y2="1">
-    <stop stop-color="#050d20"/><stop offset=".44" stop-color="#214574"/><stop offset=".59" stop-color="#135465"/><stop offset="1" stop-color="#081529"/></linearGradient>
-    <linearGradient id="windows" x2="0" y2="1">
-    <stop stop-color="#326995"/><stop offset="1" stop-color="#0a1a36"/></linearGradient>
-    <linearGradient id="shoot"><stop stop-color="white"/><stop offset="1" stop-color="#7af2ff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#0f3248"/><stop offset="1" stop-color="#071426"/></linearGradient>
-    <linearGradient id="fade"><stop stop-color="#071426"/><stop offset="1" stop-color="#071426" stop-opacity="0"/></linearGradient>
-    <linearGradient id="roof"><stop stop-color="#e1fff7"/><stop offset="1" stop-color="#73d8fe"/></linearGradient>
-    """
+    defs = scenery.CITY_DEFS
     p = [
-        *stars(218, 170),
+        *stars(195, 158),
+        '<ellipse cx="607" cy="212" rx="590" ry="94" fill="url(#shore)"/>',
+        '<g transform="translate(100 -6) scale(.8 .69)" opacity=".5">'
+        + "".join(scenery.clouds())
+        + "</g>",
         dot(785, 107, 112, "url(#sun)", 'opacity=".61"'),
         '<path d="M780 55A43 43 0 1 0 839 114A41 41 0 0 1 780 55Z" fill="#ffefc6"/>',
         '<path d="M670 6l-150 64 5 -4Z" fill="url(#shoot)" class="moving" style="animation:shooting 9s -7s infinite linear"/>',
@@ -473,6 +489,7 @@ def city(days, *, compact=False):
             )
         )
     p += [
+        *scenery.reflections(),
         rect(0, 224, 960, 3, "#091f33"),
         '<path fill="#020d1d" d="M22 274L132 198 940 347V361L826 436 22 289Z"/>',
         '<path fill="#1b3750" d="M22 274L132 198 940 347 826 422Z"/>',
@@ -486,67 +503,38 @@ def city(days, *, compact=False):
         x, y = 135 + 15 * week - 14 * weekday, 211 + 2.75 * week + 9 * weekday
         h = round(13 + 115 * sqrt(count / peak)) if count else 0
         roof = COLORS[1] if count < 3 else MINT if count < 9 else GOLD
-        delay = week * 0.046 + weekday * 0.069
+        # Begin with a complete skyline. Stagger the next construction wave
+        # across districts so the whole city never disappears at once.
+        delay = (week % 20) * 0.5 + weekday * 0.25 - 13.6
         p.append(
             f'<path transform="translate({x} {y})" d="M-.5 -5.88L14.5 -3.12 .5 5.88 -14.5 3.12Z" fill="#14364a" stroke="#071c34" stroke-width="1.25"/>'
         )
-        if not count:
-            # Empty days stay low, open plots, never miniature towers.
-            if rng.random() < 0.38:
-                p.append(
-                    f'<path transform="translate({x} {y})" d="M-6 1L0 -3 7 -1 1 3Z" fill="#1d515e"/>'
-                )
-            continue
-        left = "url(#windows)" if count < 9 else "#295477"
-        tower = [
-            f'<g transform="translate({x} {y})"><g style="animation:rise 14s {delay - 0.46:.2f}s cubic-bezier(.23,1,.32,1) infinite both">',
-            f'<path fill="{left}" d="M-13.5 3L.5 5.6v-{h}l-14 -2.6Z"/>',
-            f'<path fill="#071730" d="M.5 5.6L13.5 -3v-{h}l-13 8.6Z"/>',
-            f'<path stroke="#37637e" d="M.5 5.6v-{h}"/>',
-        ]
-        windows = {}
-        for j in (-11, -7, -3, 3, 7, 11):
-            tint = rng.choice(["#ffce83", "#9dffe2", "#7bb7ff", "#ffecb9"])
-            for floor in range(5, h - 2, 6):
-                if rng.random() < 0.52:
-                    yoff = round(5.4 + (j * 0.18 if j < 0 else -j * 0.65))
-                    windows.setdefault(tint, []).append(f"M{j} {yoff - floor}h2v-3h-2z")
-        for tint, path in windows.items():
-            tower.append(f'<path fill="{tint}" d="{"".join(path)}"/>')
-        tower.append(
-            f'<path fill="{roof}" d="M-13.5 {3 - h}l13 -8.6 14 2.6 -13 8.6z"/>'
-        )
-        if count >= 5:
-            tower.append(
-                f'<path fill="#051833" opacity=".35" d="M-8 {2 - h}l8 -5 8 1 -8 5z"/>'
-            )
-        if count >= 9 and (x > 290 or y - h > 171):
-            tower += [
-                dot(0, -h, 18, "url(#sun)", 'opacity=".5"'),
-                f'<path d="M0 -{h}v-18" stroke="#94b9dc"/>',
-                dot(0, -h - 18, 2.4, "#ff9479", 'style="animation:shine 2s infinite"'),
-            ]
-        towers.append((y, "".join(tower) + "</g></g>"))
+        if count:
+            item = scenery.tower(i, x, y, h, count, roof, delay)
+        else:
+            item = scenery.park(x, y, i)
+        towers.append((y, item))
     p += [tower for _, tower in sorted(towers)]
-    # Two-way traffic follows the quay at a uniform screen velocity.
-    p.append('<g transform="translate(36 273) rotate(10.44)">')
-    for i in range(11):
+    p.append(scenery.railway())
+    # Moving headlights on the far-side road, reflected below the skyline.
+    p.append('<g transform="translate(0 223)">')
+    for i in range(8):
         tint = "#ff9661" if i % 2 else "#fff3d4"
         p.append(
-            f'<g class="moving" style="animation:drive {12 + i % 4}s -{i * 3.22:.1f}s linear infinite {"reverse" if i % 2 else "normal"}">{dot(0, 0, 11, "url(#sun)")}{rect(-3, i % 2 * 4 - 2, 8, 2.3, tint, 1)}</g>'
+            f'<g class="moving" style="animation:drive {13 + i % 4}s -{i * 3.22:.1f}s linear infinite {"reverse" if i % 2 else "normal"}">{dot(0, 0, 7, "url(#sun)")}{rect(-2, 0, 5, 1.6, tint, 1)}</g>'
         )
     p.append("</g>")
     if compact:
         p += [
-            rect(0, 329, 550, 126, "url(#fade)"),
             label(36, 52, "CONTRIBUTION CITY", 33, MINT, 'letter-spacing="3"'),
-            label(36, 103, f"{sum(counts):,} contributions", 41, ICE, 'font-weight="bold"'),
+            label(
+                36, 103, f"{sum(counts):,} contributions", 41, ICE, 'font-weight="bold"'
+            ),
             label(36, 387, f"{sum(n > 0 for n in counts)} active days", 34, MINT),
-            label(36, 429, f"Peak day  {max(counts)}", 31, ICE),
+            label(36, 429, f"Best day · {max(counts)}", 30, ICE),
         ]
         return p, defs
     p += [
-        rect(0, 329, 550, 126, "url(#fade)"),
         title(36, 44, "CONTRIBUTION CITY"),
         label(36, 80, f"{sum(counts):,} contributions  /  {len(days)} days", 17, ICE),
         label(
@@ -557,7 +545,7 @@ def city(days, *, compact=False):
             MINT,
             'font-weight="bold"',
         ),
-        label(36, 424, f"Peak day   {max(counts)} contributions", 16, DIM),
+        label(36, 424, f"{max(counts)} contributions on the busiest day", 16, DIM),
     ]
     return p, defs
 
@@ -565,7 +553,7 @@ def city(days, *, compact=False):
 def planet(index, count, radius, size, angle):
     """Orbit within a projected plane, counter-rotating each planet's local frame."""
     color = COLORS[index]
-    period = 28 + index * 13
+    period = round(30 * (radius / 128) ** 1.5, 2)
     defs = f'<clipPath id="disc{index}">{dot(0, 0, size, "white")}</clipPath>'
     defs += f'<radialGradient id="atmos{index}" cx=".32" cy=".22" r=".8"><stop stop-color="#fff" stop-opacity=".53"/><stop offset=".5" stop-color="{color}" stop-opacity="0"/><stop offset=".94" stop-color="#04122c" stop-opacity=".85"/><stop offset="1" stop-color="{color}" stop-opacity=".6"/></radialGradient>'
     content = [
@@ -615,102 +603,165 @@ def planet(index, count, radius, size, angle):
                 f'<path transform="rotate(-15)" d="M-{size - 1} -5A{size + 15 - d} 9 0 1 0 {size - 1} -5" fill="none" stroke="#dae2ff" stroke-width="{2 if not d else 1}" opacity=".87"/>'
             )
     content.append(f'<g style="animation:spin {10 + index * 2}s linear infinite">')
-    for n in range(min(count, 12)):
-        a = n * tau / min(count, 12)
+    for n in range(count):
+        a = n * tau / count
         content.append(
             dot(
                 (size + 11) * cos(a),
                 (size + 11) * sin(a),
                 2.7,
                 ICE,
-                'stroke="#405d77" stroke-width=".65"',
+                'class="moon" stroke="#405d77" stroke-width=".65"',
             )
         )
     content.append("</g></g></g></g></g></g>")
     return "".join(content), defs
 
 
-def galaxy(languages):
-    # Keep the legend still. Inverse scaling restores round planets on elliptical tracks.
-    rng = Random(48)
-    p = [
-        *stars(425, 220),
-        '<path fill="url(#mist)" d="M0 0H330V425H0Z"/>',
-        '<g class="moving" style="animation:shooting 12s -8s infinite linear"><path d="M727 79l145 -54 -144 57Z" fill="url(#tail)"/><circle cx="727" cy="81" r="2.5" fill="#fff3db"/></g>',
-        title(36, 47, "REPOSITORY ORBITS"),
-        label(
-            36,
-            96,
-            f"{sum(languages.values())} public repos",
-            23,
-            ICE,
-            'font-weight="bold"',
-        ),
-        label(36, 123, "by primary language", 16, DIM),
-        '<g transform="translate(618 209) rotate(-11)">',
-        '<ellipse rx="335" ry="185" fill="url(#aura)" opacity=".48"/>',
-    ]
-    for i in range(670):
-        r = rng.uniform(38, 302)
-        a = i % 3 * tau / 3 + r / 82 + rng.gauss(0, 0.15)
-        p.append(
-            dot(
-                r * cos(a),
-                r * sin(a) * 0.54,
-                rng.choice([0.7, 1, 1.4]),
-                rng.choice(COLORS[:3]),
-                f'opacity="{rng.choice([0.2, 0.4, 0.6])}"',
-            )
-        )
-    defs = """<clipPath id="portrait"><circle r="35"/></clipPath>
-    <linearGradient id="mist"><stop stop-color="#071626" stop-opacity=".98"/><stop offset=".74" stop-color="#071626" stop-opacity=".85"/><stop offset="1" stop-color="#071626" stop-opacity="0"/></linearGradient>
-    <linearGradient id="tail"><stop stop-color="#ffeebb"/><stop offset="1" stop-color="#cbf6ff" stop-opacity="0"/></linearGradient>"""
+# These public examples are drawn only while Git Koi still sees their repository IDs.
+PROJECTS = {
+    1262044568: "IMC Prosperity 4",
+    1314804684: "NutriWorld",
+    1327484891: "Kaizen DSA Dojo",
+    1131822135: "Neural Task Manager",
+    1342555132: "Smart Waste",
+    1087315659: "Medicos AI",
+    1121203702: "Bank Management",
+}
+
+
+def galaxy(repositories, *, compact=False):
+    """Each language has a planet. Each white satellite represents a repository."""
+    languages = Counter(repositories.values())
+    examples = {}
+    for repo, name in PROJECTS.items():
+        if repo in repositories:
+            examples.setdefault(repositories[repo], name)
     top = language_groups(languages)
-    for i, (lang, count) in enumerate(top):
-        r = 128 + i * (177 / max(1, len(top) - 1))
+    rng = Random(48)
+    height = (816 + 100 * len(top)) if compact else 514
+    cx, cy, scale = (480, 407, 1.42) if compact else (625, 248, 1)
+    p = [
+        '<g transform="translate(0 0)">'
+        if compact
+        else '<g transform="translate(315 0) scale(.68 1)">',
+        *stars(710 if compact else height, 224),
+        "</g>",
+        f'<g transform="translate({cx} {cy}) scale({scale}) rotate(-11)">',
+        '<ellipse rx="332" ry="192" fill="url(#aura)" opacity=".52"/>',
+        '<ellipse rx="305" ry="156" fill="url(#dust)" opacity=".85"/>',
+    ]
+    # A faint spiral disk rotates much more slowly than its planets.
+    p.append(
+        '<g transform="scale(1 .54)"><g style="animation:spin 260s linear infinite">'
+    )
+    dust = {}
+    for i in range(1250):
+        r = rng.uniform(48, 304)
+        a = i % 3 * tau / 3 + r / 86 + rng.gauss(0, 0.18)
+        x, y = r * cos(a), r * sin(a)
+        col = rng.choice(["#86baff", "#8ffff3", "#ffd19c", "#e2deff"])
+        size = rng.choice([0.65, 1.05, 1.45])
+        dust.setdefault((col, size), []).append(f"M{x:.1f} {y:.1f}h.1")
+    for (col, size), paths in dust.items():
         p.append(
-            f'<ellipse rx="{r}" ry="{r * 0.54}" fill="none" stroke="#97d8e8" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 4"/>'
+            f'<path d="{"".join(paths)}" stroke="{col}" stroke-linecap="round" stroke-width="{size * 1.7}" opacity="{size * 0.38:.2f}"/>'
+        )
+    p.append("</g></g>")
+    defs = """
+    <clipPath id="portrait"><circle r="35"/></clipPath>
+    <radialGradient id="dust">
+      <stop stop-color="#295985" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#5960cb" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#27506d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="corona">
+      <stop stop-color="#ffd488"/><stop offset=".37" stop-color="#ffc077" stop-opacity=".69"/>
+      <stop offset=".57" stop-color="#ffa253" stop-opacity=".2"/><stop offset="1" stop-color="#cc6b39" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tail"><stop stop-color="#ffeebb"/><stop offset="1" stop-color="#cbf6ff" stop-opacity="0"/></linearGradient>
+    """
+    planets = []
+    for i, (_, count) in enumerate(top):
+        r = 128 + i * (166 / max(1, len(top) - 1))
+        p.append(
+            f'<ellipse rx="{r}" ry="{r * 0.54}" fill="none" stroke="{COLORS[i]}" '
+            'stroke-opacity=".4" stroke-width="1.1" stroke-dasharray="2 4"/>'
+        )
+        size = round(11 + 13 * sqrt(count / max(languages.values())))
+        angle = [162, 295, 33, 215, 346, 104][i]
+        sphere, shading = planet(i, count, r, size, angle)
+        planets.append(sphere)
+        defs += shading
+    p += [
+        dot(0, 0, 105, "url(#corona)"),
+        '<g style="animation:spin 80s linear infinite">',
+    ]
+    for i in range(72):
+        length = 12 if i % 9 == 0 else 6 if i % 3 == 0 else 3
+        p.append(
+            f'<path transform="rotate({i * 5})" d="M43 0h{length}" stroke="#ffd098" stroke-width="1.3" opacity=".72"/>'
         )
     p += [
-        dot(0, 0, 92, "url(#sun)"),
-        dot(
-            0,
-            0,
-            49,
-            "none",
-            'stroke="#ffc571" stroke-opacity=".45" stroke-dasharray="1 3" stroke-width="4" style="animation:spin 45s linear infinite"',
-        ),
-        dot(0, 0, 39, "#ffe09d"),
+        "</g>",
+        dot(0, 0, 39, "#ffdc96"),
         f'<image x="-35" y="-35" width="70" height="70" clip-path="url(#portrait)" transform="rotate(11)" xlink:href="{avatar()}"/>',
+        *planets,
+        "</g>",
+        '<g class="moving" style="animation:shooting 15s -10s infinite linear"><path d="M727 79l145 -54 -144 57Z" fill="url(#tail)"/><circle cx="727" cy="81" r="2.5" fill="#fff3db"/></g>',
     ]
-    for i, (lang, count) in enumerate(top):
-        r = 128 + i * (177 / max(1, len(top) - 1))
-        size = round(11 + 13 * sqrt(count / max(languages.values())))
-        angle = [168, 301, 38, 217, 349, 104][i]
-        sphere, shading = planet(i, count, r, size, angle)
-        p.append(sphere)
-        defs += shading
-    p.append("</g>")
-    for i, (lang, count) in enumerate(top):
-        y = 163 + i * 36
+    if compact:
         p += [
-            dot(44, y - 6, 6, COLORS[i]),
-            label(64, y, lang if len(lang) <= 15 else lang[:14] + "…", 17),
-            label(
-                284,
-                y,
-                f"{count / sum(languages.values()):.0%}",
-                17,
-                COLORS[i],
-                'text-anchor="end"',
-            ),
+            label(45, 67, "REPOSITORY ORBITS", 35, MINT, 'letter-spacing="3"'),
+            label(913, 67, f"{len(repositories)} repos", 34, ICE, 'text-anchor="end"'),
+            rect(36, 729, 888, 2, "#35506a"),
         ]
-    p.append(label(36, 400, "Excludes forks and unclassified repositories", 14, DIM))
+    else:
+        p += [
+            title(36, 49, "REPOSITORY ORBITS"),
+            label(
+                36,
+                97,
+                f"{len(repositories)} public repos",
+                25,
+                ICE,
+                'font-weight="bold"',
+            ),
+            label(36, 126, "by primary language", 17, DIM),
+            rect(36, 146, 245, 1, "#335268"),
+        ]
+    for i, (lang, count) in enumerate(top):
+        y = (805 + 100 * i) if compact else (182 + 54 * i)
+        name = examples.get(lang, "")
+        if compact:
+            p += [
+                dot(53, y - 10, 12, COLORS[i]),
+                label(88, y, lang[:17], 31 if len(lang) > 14 else 34, ICE),
+                label(458, y, count, 35, COLORS[i], 'text-anchor="end"'),
+                label(915, y, name, 30, "#b1c7df", 'text-anchor="end"'),
+            ]
+        else:
+            p += [
+                dot(43, y - 6, 6.5, COLORS[i]),
+                label(63, y, lang[:17], 18, ICE),
+                label(
+                    281, y, count, 19, COLORS[i], 'text-anchor="end" font-weight="bold"'
+                ),
+                label(63, y + 21, name, 14, "#a4bdd5"),
+            ]
+    p.append(
+        label(
+            46 if compact else 36,
+            height - 38,
+            "One moon per repo",
+            29 if compact else 15,
+            "#b0c8e3",
+        )
+    )
     card(
-        "orbits",
-        425,
-        "Primary languages by repository count. "
-        + ", ".join(f"{k} {v}" for k, v in top),
+        "orbits-compact" if compact else "orbits",
+        height,
+        "Public repositories by language. " + ", ".join(f"{k} {v}" for k, v in top),
         p,
         defs,
     )
@@ -779,12 +830,24 @@ def activity(days, *, compact=False):
         f'<path d="{path}" fill="none" stroke="#52deef" stroke-opacity=".12" stroke-width="10" stroke-linejoin="round"/>',
         f'<path d="{path}" fill="none" stroke="{MINT}" stroke-width="{6 if compact else 3}" stroke-linejoin="round"/>',
     ]
+    p.append(
+        f'<path class="moving" d="{path}" pathLength="1" stroke-dasharray=".09 1.1" '
+        f'fill="none" stroke="#edffe0" stroke-linejoin="round" stroke-width="{6 if compact else 3}" '
+        'style="animation:traceGraph 10s linear infinite"/>'
+    )
     for i in [0, 30, 60, len(recent) - 1]:
         x, _ = point(i)
         day = date.fromisoformat(days[-len(recent) + i]["date"])
         anchor = "start" if i == 0 else "end" if i == len(recent) - 1 else "middle"
         p.append(
-            label(x, baseline + (55 if compact else 28), day.strftime("%d %b"), date_size, DIM, f'text-anchor="{anchor}"')
+            label(
+                x,
+                baseline + (55 if compact else 28),
+                day.strftime("%d %b"),
+                date_size,
+                DIM,
+                f'text-anchor="{anchor}"',
+            )
         )
     p.append(
         dot(
@@ -794,6 +857,22 @@ def activity(days, *, compact=False):
             'style="animation:shine 3s infinite"',
         )
     )
+    if not compact and max(recent):
+        peak_idx = recent.index(max(recent))
+        peak_date = date.fromisoformat(days[peak_idx - len(recent)]["date"])
+        px, py = point(peak_idx)
+        tx = px + 15 if px < 480 else px - 15
+        align = "start" if px < 480 else "end"
+        p.append(
+            label(
+                tx,
+                py + 4,
+                peak_date.strftime("%d %b"),
+                14,
+                GOLD,
+                f'text-anchor="{align}"',
+            )
+        )
     if compact:
         p.append(label(36, heat_y, "YEARLY HEATMAP", 31, MINT, 'letter-spacing="2"'))
     else:
@@ -801,7 +880,9 @@ def activity(days, *, compact=False):
     first = (date.fromisoformat(days[0]["date"]).weekday() + 1) % 7
     palette = ["#192e48", "#235e71", "#238d95", "#33beaf", MINT]
     if compact:
-        p.extend([label(565, heat_y, "Less", 29, DIM), label(852, heat_y, "More", 29, DIM)])
+        p.extend(
+            [label(565, heat_y, "Less", 29, DIM), label(852, heat_y, "More", 29, DIM)]
+        )
         for i, color in enumerate(palette):
             p.append(rect(655 + i * 37, heat_y - 24, 27, 25, color, 4))
     else:
@@ -838,6 +919,7 @@ def activity(days, *, compact=False):
         f"{sum(recent)} contributions over the last 90 days.",
         content,
         city_defs + defs,
+        css=scenery.CITY_CSS,
     )
 
 
@@ -863,11 +945,11 @@ def timeline():
     ]
     p = [
         title(36, 44, "MILESTONES"),
-        label(920, 44, "$ git log --graph", 16, DIM, 'text-anchor="end"'),
+        label(920, 44, "2025  /  2026", 16, DIM, 'text-anchor="end"'),
         rect(36, 67, 888, 1, "#274059"),
         f'<path d="M46 105V337" fill="none" stroke="{MINT}" stroke-width="3"/>',
         f'<path d="M46 139C46 159 68 143 68 163V267Q68 291 46 303" fill="none" stroke="{COLORS[1]}" stroke-width="3"/>',
-        f'<path d="M68 179C68 197 90 191 90 216V256Q90 282 68 282" fill="none" stroke="{GOLD}" stroke-width="3"/>',
+        f'<path d="M68 179C68 197 90 191 90 216V279Q90 290 65 294" fill="none" stroke="{GOLD}" stroke-width="3"/>',
     ]
     for i, (when, what, role, tint, lane) in enumerate(records):
         x, y = 46 + lane * 22, 105 + i * 58
@@ -914,64 +996,204 @@ def timeline():
     card("timeline-compact", 893, "Career and community milestones, 2025–26", mobile)
 
 
-def tools():
-    icons = Path(__file__).with_name("media").joinpath("tools.json")
-    sources = json.loads(icons.read_text())
-    p = []
-    mobile = []
-    css = """@keyframes lift{0%,22%,100%{transform:translateY(0)}11%{transform:translateY(-3px)}}
-    @keyframes signal{0%,100%,23%{opacity:.09}11%{opacity:.57}}"""
-    groups = [
-        ("Languages", ["Python", "C", "C++", "Bash"]),
-        ("Web stack", ["TypeScript", "React", "Node.js", "Express"]),
-        ("Systems", ["Linux", "Git", "Docker", "Kubernetes"]),
-        ("Applied AI", ["Gemini", "Hugging Face", "Ollama", "n8n"]),
-        ("AI coding", ["Claude Code", "Codex", "Gemini CLI", "OpenCode"]),
-        ("Dev tools", ["VS Code", "Cursor", "Antigravity", "Copilot"]),
-        ("Next up", ["LangChain", "Qdrant", "LangGraph", "MLflow"]),
-    ]
-    description = ". ".join(
-        f"{category} — {', '.join(items)}" for category, items in groups
+# Each group has a single 13-pixel glyph drawn on the same grid as the header.
+GROUPS = [
+    (
+        "Languages",
+        ["Python", "C", "C++", "Bash"],
+        (
+            "...#.....#...",
+            "..#...#...#..",
+            ".#....#....#.",
+            "#....#......#",
+            ".#...#.....#.",
+            "..#.#.....#..",
+            "...#.....#...",
+        ),
+    ),
+    (
+        "Web stack",
+        ["TypeScript", "React", "Node.js", "Express"],
+        (
+            ".###########.",
+            "#...........#",
+            "#############",
+            "#...........#",
+            "#..##..###..#",
+            "#..##..###..#",
+            "#...........#",
+            ".###########.",
+        ),
+    ),
+    (
+        "Systems",
+        ["Linux", "Git", "Docker", "Kubernetes"],
+        (
+            ".###########.",
+            ".#.#....##.#.",
+            ".###########.",
+            ".............",
+            ".###########.",
+            ".#.#....##.#.",
+            ".###########.",
+        ),
+    ),
+    (
+        "Applied AI",
+        ["Gemini", "Hugging Face", "Ollama", "n8n"],
+        (
+            "......#......",
+            ".....###...#.",
+            ".....###..###",
+            "....#####..#.",
+            "..#########..",
+            "....#####....",
+            ".#...###.....",
+            "###..###.....",
+            ".#....#......",
+        ),
+    ),
+    (
+        "AI coding",
+        ["Claude Code", "Codex", "Gemini CLI", "OpenCode"],
+        (
+            "......#......",
+            "....#####....",
+            "..##.....##..",
+            "..#.......#..",
+            ".##..#.#..##.",
+            ".##.......##.",
+            "..##..##.##..",
+            "....#####....",
+        ),
+    ),
+    (
+        "Dev tools",
+        ["VS Code", "Cursor", "Antigravity", "Copilot"],
+        (
+            "...#.....#...",
+            "....#...#....",
+            ".###########.",
+            "....#...#....",
+            ".............",
+            ".......###...",
+            ".#######.###.",
+            ".......###...",
+        ),
+    ),
+    (
+        "Next up",
+        ["LangChain", "Qdrant", "LangGraph", "MLflow"],
+        (
+            ".###...###...",
+            "...##....##..",
+            "....##....##.",
+            ".....##....##",
+            "....##....##.",
+            "...##....##..",
+            ".###...###...",
+        ),
+    ),
+]
+
+
+def glyph(pattern, x, y, scale, color):
+    cells = "".join(
+        f"M{i} {j}h1v1h-1Z"
+        for j, line in enumerate(pattern)
+        for i, ch in enumerate(line)
+        if ch == "#"
     )
-    for row, (category, items) in enumerate(groups):
-        y = 20 + row * 89
-        tint = COLORS[row % len(COLORS)]
-        p += [dot(34, y + 33, 4.6, tint), label(53, y + 39, category, 17, ICE)]
-        if row < len(groups) - 1:
-            p.append(rect(34, y + 42, 1, 71, "#335268"))
-        mobile.append(
-            label(46, 66 + row * 276, category.upper(), 29, tint, 'letter-spacing="3"')
-        )
-        slot = 752 / len(items)
-        for j, name in enumerate(items):
-            x = round(184 + j * slot)
-            lag = -((row * 4 + j) * 0.65) % 10 - 10
-            mx, my = 40 + 447 * (j % 2), 88 + row * 276 + 98 * (j // 2)
-            mobile.extend(
-                [
-                    rect(mx, my, 431, 84, "#122840", 16),
-                    f'<g transform="translate({mx + 18} {my + 14})"><g style="animation:lift 10s {lag:.1f}s infinite"><image width="56" height="56" xlink:href="{sources[name]}"/></g></g>',
-                    label(mx + 93, my + 53, name, 35, ICE),
-                ]
-            )
-            p.extend(
-                [
-                    rect(x, y, round(slot) - 9, 68, "#10273d", 10),
+    top = y - len(pattern) * scale / 2
+    return f'<path d="{cells}" fill="{color}" transform="translate({x} {top}) scale({scale})"/>'
+
+
+def tools():
+    sources = json.loads((ROOT / "scripts/media/tools.json").read_text())
+    css = """
+    @keyframes pulse{0%,6%,100%{opacity:.07}2.5%{opacity:.5}}
+    @keyframes hoverIcon{0%,8%,100%{transform:translateY(0)}3%{transform:translateY(-3px)}}
+    @keyframes pass{0%{stroke-dashoffset:1;opacity:0}1%,10%{opacity:.9}13%,100%{stroke-dashoffset:-.1;opacity:0}}
+    """
+    description = ". ".join(
+        f"{group} — {', '.join(names)}" for group, names, _ in GROUPS
+    )
+    palette = [MINT, "#91baff", "#ffbc83", "#d4adff", "#8df1d1", "#ffacb6", "#f3ce80"]
+    defs = """
+    <radialGradient id="pulse">
+        <stop stop-color="#90fff1"/><stop offset="1" stop-color="#4c8cfd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shelf">
+        <stop stop-color="#142e47"/><stop offset="1" stop-color="#0e2139"/>
+    </linearGradient>"""
+    for compact in [False, True]:
+        stride = 286 if compact else 108
+        canvas = []
+        for row, (group, names, pattern) in enumerate(GROUPS):
+            y = 15 + row * stride
+            color = palette[row]
+            future = row == len(GROUPS) - 1
+            if future:
+                canvas.append(
                     rect(
-                        x,
-                        y,
-                        round(slot) - 9,
-                        68,
-                        "none",
-                        10,
-                        f'stroke="{tint}" opacity=".22" style="animation:signal 10s {lag:.1f}s ease-in-out infinite"',
-                    ),
-                    f'<g transform="translate({x + 11} {y + 15})"><g style="animation:lift 10s {lag:.1f}s ease-in-out infinite"><image width="38" height="38" xlink:href="{sources[name]}"/></g></g>',
-                    label(x + 57, y + 40, name, 16, ICE),
+                        14,
+                        y + 3,
+                        932,
+                        stride - 3,
+                        "#15263a",
+                        12,
+                        'stroke="#9a8359" stroke-dasharray="4 6"',
+                    )
+                )
+            elif row:
+                canvas.append(rect(26, y, 908, 1, "#263e54"))
+            if compact:
+                canvas.extend(
+                    [
+                        glyph(pattern, 44, y + 48, 3.6, color),
+                        label(111, y + 59, group, 36, color, 'font-weight="bold"'),
+                    ]
+                )
+            else:
+                canvas += [
+                    glyph(pattern, 32, y + 54, 2.6, color),
+                    label(81, y + 60, group, 18, color, 'font-weight="bold"'),
+                    rect(217, y + 23, 1, 62, "#34516b"),
+                    f'<path d="M218 {y + 45}h664" stroke="{color}" stroke-opacity=".19" stroke-dasharray="2 6"/>',
+                    f'<path class="moving" d="M218 {y + 45}h664" pathLength="1" stroke-dasharray=".09 1.1" stroke="{color}" stroke-width="1.5" opacity="0" style="animation:pass 16s {row * 2.24 - 16:.2f}s linear infinite"/>',
                 ]
-            )
-    card("tools-compact", 34 + len(groups) * 276, description, mobile, css=css)
-    card("tools", 19 + len(groups) * 89, description, p, css=css)
+            for j, name in enumerate(names):
+                lag = row * 2.24 + 0.3 + j * 0.48 - 16
+                if compact:
+                    x, mid = 41 + 448 * (j % 2), y + 125 + 101 * (j // 2)
+                    canvas.append(rect(x, mid - 43, 430, 86, "url(#shelf)", 14))
+                    center, size = x + 49, 57
+                    caption = label(x + 96, mid + 12, name, 35, ICE)
+                else:
+                    center, mid, size = 311 + j * 180, y + 43, 44
+                    canvas.append(dot(center, mid, 33, "#10243d"))
+                    caption = label(
+                        center, y + 91, name, 17, ICE, 'text-anchor="middle"'
+                    )
+                canvas += [
+                    dot(
+                        center,
+                        mid,
+                        size,
+                        "url(#pulse)",
+                        f'opacity=".08" style="animation:pulse 16s {lag:.2f}s infinite"',
+                    ),
+                    f'<g transform="translate({center - size / 2} {mid - size / 2})"><g style="animation:hoverIcon 16s {lag:.2f}s infinite ease-in-out"><image width="{size}" height="{size}" xlink:href="{sources[name]}"/></g></g>',
+                    caption,
+                ]
+        card(
+            "tools-compact" if compact else "tools",
+            stride * len(GROUPS) + 30,
+            description,
+            canvas,
+            defs=defs,
+            css=css,
+        )
 
 
 def main(snapshot, folder):
@@ -985,23 +1207,20 @@ def main(snapshot, folder):
         or (last - date.fromisoformat(days[0]["date"])).days != len(days) - 1
     ):
         raise ValueError("Incomplete calendar")
-    languages = Counter(
-        {
-            r["repository_id"]: r["primary_language"]
-            for r in info["repositories"]
-            if not r["is_fork"]
-            and r["visibility"] == "public"
-            and r["primary_language"]
-        }.values()
-    )
+    repositories = {
+        r["repository_id"]: r["primary_language"]
+        for r in info["repositories"]
+        if not r["is_fork"] and r["visibility"] == "public" and r["primary_language"]
+    }
     OUT.mkdir(parents=True, exist_ok=True)
     header()
     timeline()
     tools()
-    pond(folder, languages, last, sum(d["contribution_count"] for d in days))
-    activity(days[-365:])
-    activity(days[-365:], compact=True)
-    galaxy(languages)
+    total = sum(d["contribution_count"] for d in days)
+    for compact in (False, True):
+        pond(folder, days, last, total, compact=compact)
+        activity(days[-365:], compact=compact)
+        galaxy(repositories, compact=compact)
 
 
 if __name__ == "__main__":
