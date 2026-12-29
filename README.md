@@ -51,14 +51,6 @@ As **founder and president**, I secured approval from Doon University’s School
   </a>
 </p>
 
-## When should an AI assistant stop answering?
-
-In [**NutriWorld**](https://github.com/Vortex-ParthAjmera/Nutriworld-Ai-Assistant), I built an assistant for **120 products in 22 languages**. If the remote models are unavailable, a local matcher can still find products, even when someone misspells a name.
-
-Our team ran into a different problem with [**Medicos AI**](https://github.com/Vortex-ParthAjmera/AI-Driven-Public-Health-Whatsapp-and-SMS-Chatbot-for-Disease-Awareness), a public health chatbot for WhatsApp, SMS and the web. The model sometimes answered questions its sources couldn’t support. I limited answers to a verified knowledge base, rewrote the prompts and added an escalation path for uncertain cases.
-
-My next test is to ask the same question in Hindi and English, then remove the passage that answers it. Will the assistant admit what it doesn’t know in both languages?
-
 ## GitHub activity
 
 <p>
@@ -94,7 +86,7 @@ Each building represents one day. The taller it rises, the more I contributed.
   </a>
 </p>
 
-**Repositories** · [IMC Prosperity](https://github.com/Vortex-ParthAjmera/Prosperity4_Interstellar) · [NutriWorld](https://github.com/Vortex-ParthAjmera/Nutriworld-Ai-Assistant) · [Kaizen DSA Dojo](https://github.com/Vortex-ParthAjmera/Kaizen-DSA_Dojo) · [Neural Task Manager](https://github.com/Vortex-ParthAjmera/Neural-Task-Manager) · [Smart Waste](https://github.com/Vortex-ParthAjmera/Smart-Waste-Ecosystem)
+**Repositories** · [IMC Prosperity](https://github.com/Vortex-ParthAjmera/Prosperity4_Interstellar) · [NutriWorld](https://github.com/Vortex-ParthAjmera/Nutriworld-Ai-Assistant) · [Medicos AI](https://github.com/Vortex-ParthAjmera/AI-Driven-Public-Health-Whatsapp-and-SMS-Chatbot-for-Disease-Awareness) · [Kaizen DSA Dojo](https://github.com/Vortex-ParthAjmera/Kaizen-DSA_Dojo) · [Neural Task Manager](https://github.com/Vortex-ParthAjmera/Neural-Task-Manager) · [Smart Waste](https://github.com/Vortex-ParthAjmera/Smart-Waste-Ecosystem)
 
 ## Technical skills
 
