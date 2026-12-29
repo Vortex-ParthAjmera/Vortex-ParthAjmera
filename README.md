@@ -1,16 +1,16 @@
 <p>
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/observatory.svg">
-    <img src="assets/observatory.svg" width="100%" alt="Parth Ajmera · Dehradun, India. A telescope looks out over a Himalayan valley at dusk.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/observatory.svg">
+    <img src="assets/v2/observatory.svg" width="100%" alt="Parth Ajmera · Dehradun, India. A telescope looks out over a Himalayan valley at dusk.">
   </picture>
 </p>
 
 I’m **Parth**, a computer science student at Doon University. I build tools for learning algorithms, experiment with Linux desktops and work on multilingual AI applications.
 
 <p>
-  <a href="https://vortex-parthajmera.github.io/"><img src="assets/contact/portfolio-link.svg" width="84" height="24" alt="Portfolio"></a>&nbsp;&nbsp;
-  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><img src="assets/contact/linkedin-link.svg" width="86" height="24" alt="LinkedIn"></a>&nbsp;&nbsp;
-  <a href="mailto:ajmeraparth.official@gmail.com"><img src="assets/contact/email-link.svg" width="64" height="24" alt="Email"></a>
+  <a href="https://vortex-parthajmera.github.io/"><img src="assets/v2/contact/portfolio-link.svg" width="84" height="24" alt="Portfolio"></a>&nbsp;&nbsp;
+  <a href="https://www.linkedin.com/in/ajmeraparthofficial/"><img src="assets/v2/contact/linkedin-link.svg" width="86" height="24" alt="LinkedIn"></a>&nbsp;&nbsp;
+  <a href="mailto:ajmeraparth.official@gmail.com"><img src="assets/v2/contact/email-link.svg" width="64" height="24" alt="Email"></a>
 </p>
 
 ## What I’m building
@@ -22,8 +22,8 @@ It’s easy to tell whether an array is sorted. It’s harder to see **which lin
 <p align="center">
   <a href="https://codeanvil-gamma.vercel.app/">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/codeanvil.svg">
-      <img src="assets/codeanvil.svg" width="740" alt="Open CodeAnvil. The demo shows the beta homepage, then a bubble sort lesson with the active Python line beside the changing array.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/codeanvil.svg">
+      <img src="assets/v2/codeanvil.svg" width="740" alt="Open CodeAnvil. The demo shows the beta homepage, then a bubble sort lesson with the active Python line beside the changing array.">
     </picture>
   </a>
 </p>
@@ -36,8 +36,8 @@ SHAVY OS is in private development. Here’s an early look at the desktop and St
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/shavy.svg">
-    <img src="assets/shavy.svg" width="700" alt="SHAVY OS early concept preview. Studio opens from the desktop dock and displays a rotating iridescent knot.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/shavy.svg">
+    <img src="assets/v2/shavy.svg" width="700" alt="SHAVY OS early concept preview. Studio opens from the desktop dock and displays a rotating iridescent knot.">
   </picture>
 </p>
 
@@ -51,18 +51,22 @@ I founded the club at Doon University and serve as its **president**. I secured 
 
 <p>
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/pond.svg">
-    <img src="assets/pond.svg" width="100%" alt="A koi swims beside my lifetime contribution count and a bar showing the primary languages of my repositories.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/pond.svg">
+    <img src="assets/v2/pond.svg" width="100%" alt="A koi swims beside my lifetime contribution count and a bar showing the primary languages of my repositories.">
   </picture>
 </p>
 
 My [Git Koi](https://github.com/yalongwastaken/git-koi) grows with my contributions. Its colors come from the languages I use, and its fins change with my streaks.
 
 <p>
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/activity.svg">
-    <img src="assets/activity.svg" width="100%" alt="A year of contributions as a city, followed by a 90-day chart and a yearly heatmap. Each building represents one day. Taller buildings mean more contributions.">
-  </picture>
+  <a href="https://raw.githubusercontent.com/Vortex-ParthAjmera/Vortex-ParthAjmera/main/assets/v2/activity.svg">
+    <picture>
+      <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/v2/still/activity-compact.svg">
+      <source media="(max-width: 560px)" srcset="assets/v2/activity-compact.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/activity.svg">
+      <img src="assets/v2/activity.svg" width="100%" alt="A year of contributions as a city, followed by a 90-day chart and a yearly heatmap. Each building represents one day. Taller buildings mean more contributions.">
+    </picture>
+  </a>
 </p>
 
 Each building represents one day. The taller it rises, the more I contributed.
@@ -84,12 +88,14 @@ I work with **TypeScript, React and Node.js** on multilingual AI applications an
 I use **Claude Code** and **Codex** for coding assistance. My toolkit also includes Gemini CLI, OpenCode, GitHub Copilot, Cursor and Antigravity.
 
 <p>
-  <picture>
-    <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/still/tools-compact.svg">
-    <source media="(max-width: 560px)" srcset="assets/tools-compact.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/tools.svg">
-    <img src="assets/tools.svg" width="100%" alt="Languages and web development — Python, C, C++, Bash, TypeScript, React, Node.js and Express. Systems — Linux, Git, Docker and Kubernetes. AI — Gemini, Hugging Face, Ollama and n8n. Coding tools — Claude Code, Codex, Gemini CLI, OpenCode, VS Code, Cursor, Antigravity and GitHub Copilot. Planned tools — LangChain, Qdrant, LangGraph and MLflow.">
-  </picture>
+  <a href="https://raw.githubusercontent.com/Vortex-ParthAjmera/Vortex-ParthAjmera/main/assets/v2/tools.svg">
+    <picture>
+      <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/v2/still/tools-compact.svg">
+      <source media="(max-width: 560px)" srcset="assets/v2/tools-compact.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/tools.svg">
+      <img src="assets/v2/tools.svg" width="100%" alt="Languages and web development — Python, C, C++, Bash, TypeScript, React, Node.js and Express. Systems — Linux, Git, Docker and Kubernetes. AI — Gemini, Hugging Face, Ollama and n8n. Coding tools — Claude Code, Codex, Gemini CLI, OpenCode, VS Code, Cursor, Antigravity and GitHub Copilot. Planned tools — LangChain, Qdrant, LangGraph and MLflow.">
+    </picture>
+  </a>
 </p>
 
 **Next experiment** · I plan to test multilingual retrieval with LangChain and Qdrant, route uncertain answers to review with LangGraph and compare the results in MLflow.
@@ -98,8 +104,8 @@ I’m also learning **PyTorch**, **reinforcement learning** and **Rust**.
 
 <p>
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/orbits.svg">
-    <img src="assets/orbits.svg" width="100%" alt="Language planets orbit my avatar. The legend shows the share of public, non-fork repositories by primary language.">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/orbits.svg">
+    <img src="assets/v2/orbits.svg" width="100%" alt="Language planets orbit my avatar. The legend shows the share of public, non-fork repositories by primary language.">
   </picture>
 </p>
 
@@ -107,10 +113,10 @@ I’m also learning **PyTorch**, **reinforcement learning** and **Rust**.
 
 <p>
   <picture>
-    <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/still/timeline-compact.svg">
-    <source media="(max-width: 560px)" srcset="assets/timeline-compact.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/still/timeline.svg">
-    <img src="assets/timeline.svg" width="100%" alt="January 2025, Shastra co-founder and CFO. September–October 2025, astrophysics internship. May–July 2026, Google Student Ambassador. August 2026, founded CodeAnvil. November 2026, founded Doon Linux Club and became president.">
+    <source media="(max-width: 560px) and (prefers-reduced-motion: reduce)" srcset="assets/v2/still/timeline-compact.svg">
+    <source media="(max-width: 560px)" srcset="assets/v2/timeline-compact.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/v2/still/timeline.svg">
+    <img src="assets/v2/timeline.svg" width="100%" alt="January 2025, Shastra co-founder and CFO. September–October 2025, astrophysics internship. May–July 2026, Google Student Ambassador. August 2026, founded CodeAnvil. November 2026, founded Doon Linux Club and became president.">
   </picture>
 </p>
 

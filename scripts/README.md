@@ -1,5 +1,7 @@
 # Midnight Observatory
 
+The profile uses artwork in `assets/v2/`. Keep the README, the renderer and the capture script on the same directory when changing designs. The city and skills each have desktop, compact, animated and reduced-motion versions. Selecting either card opens the full-size artwork.
+
 ## Daily refresh
 
 [Refresh profile artwork](../.github/workflows/profile.yml) runs at 00:23 UTC (05:53 IST), on generator changes pushed to main and on manual dispatch. It uses only the repository token. The branch must allow the workflow to push the generated artwork.
@@ -31,7 +33,7 @@ Omit `--refresh-avatar` to work offline with an existing snapshot and koi. Run `
 
 ## Project previews
 
-[Capture public CodeAnvil preview](../.github/workflows/demo.yml) records the public beta and a guided bubble sort example on the first day of each month or by manual dispatch. It runs with read-only access and uploads a candidate for review. Check that the website still fits the capture area before replacing the two CodeAnvil files under `assets`. A layout change, login screen or error page should never automatically replace the profile demo.
+[Capture public CodeAnvil preview](../.github/workflows/demo.yml) records the public beta and a guided bubble sort example on the first day of each month or by manual dispatch. It runs with read-only access and uploads a candidate for review. Check that the website still fits the capture area before replacing the two CodeAnvil files under `assets/v2`. A layout change, login screen or error page should never automatically replace the profile demo.
 
 To capture locally with a current Node.js installation, run from the repository root.
 

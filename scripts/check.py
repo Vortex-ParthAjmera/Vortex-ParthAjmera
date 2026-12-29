@@ -1,6 +1,7 @@
 """Check the profile before publishing. Only the Python standard library is needed."""
 
 import base64
+import json
 import re
 from xml.etree import ElementTree as ET
 
@@ -10,8 +11,17 @@ from render import OUT, ROOT, avatar
 def check():
     readme = (ROOT / "README.md").read_text()
     sources = re.findall(r'(?:src|srcset)="([^"]+)"', readme)
-    if not sources or any(not src.startswith("assets/") for src in sources):
-        raise ValueError("Expected local artwork")
+    prefix = OUT.relative_to(ROOT).as_posix() + "/"
+    if not sources or any(not src.startswith(prefix) for src in sources):
+        raise ValueError(f"All artwork must come from {prefix}")
+    icons = json.loads((ROOT / "scripts/media/tools.json").read_text())
+    summaries = {"activity": set(), "tools": set()}
+    for card in summaries:
+        for version in ("", "still/"):
+            for size in ("", "-compact"):
+                expected = f"{prefix}{version}{card}{size}.svg"
+                if expected not in sources:
+                    raise ValueError(f"Missing README artwork reference {expected}")
     portrait = avatar()
     for name in sources:
         path = ROOT / name
@@ -34,16 +44,33 @@ def check():
             or any(link.startswith("data:image/gif") for link in links)
         ):
             raise ValueError(f"Still card contains motion in {name}")
-    activity = (OUT / "activity.svg").read_text()
+        card = path.stem.removesuffix("-compact")
+        if card in summaries:
+            summaries[card].add(root.findtext("{*}title"))
+        if card == "activity":
+            labels = " ".join(el.text or "" for el in root.findall(".//{*}text"))
+            if not (
+                labels.index("CONTRIBUTION CITY")
+                < labels.index("LAST 90 DAYS")
+                < labels.index("YEARLY HEATMAP")
+            ):
+                raise ValueError(f"Unexpected section order in {name}")
+            if "still" not in path.parts and "animation:rise " not in path.read_text():
+                raise ValueError(f"Missing tower animation in {name}")
+        if card == "tools":
+            labels = {el.text for el in root.findall(".//{*}text")}
+            if not set(icons).issubset(labels) or not set(icons.values()).issubset(links):
+                raise ValueError(f"Missing skills or logos in {name}")
+    if any(len(titles) != 1 for titles in summaries.values()):
+        raise ValueError("Desktop and compact artwork disagree")
     if not (
-        readme.index("assets/pond.svg")
-        < readme.index("assets/activity.svg")
-        < readme.index("<details>")
-        and activity.index("CONTRIBUTION CITY") < activity.index("LAST 90 DAYS")
+        sources.index(prefix + "pond.svg")
+        < sources.index(prefix + "activity.svg")
+        < sources.index(prefix + "tools.svg")
     ):
-        raise ValueError("Unexpected activity order")
+        raise ValueError("Expected the pond, city and skills in that order")
     print(
-        f"Verified {len(sources)} image references, embedded assets, motion alternatives and both avatar placements."
+        f"Verified {len(sources)} image references, {len(icons)} skills, city, chart, motion alternatives and both avatars."
     )
 
 

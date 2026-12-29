@@ -13,7 +13,7 @@ from random import Random
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets"
+OUT = ROOT / "assets" / "v2"
 MINT, ICE, DIM, GOLD = "#5aebcf", "#ecf6ff", "#9ab5cc", "#ffb681"
 COLORS = ["#65ebd4", "#8dadff", "#ffb47e", "#d0a3ff", "#f4809b", "#ffdf86"]
 DEFS = """
@@ -424,7 +424,7 @@ def language_groups(languages):
     return groups
 
 
-def city(days):
+def city(days, *, compact=False):
     rng = Random(37)
     counts = [d["contribution_count"] for d in days]
     peak = max(1, max(counts))
@@ -536,6 +536,15 @@ def city(days):
             f'<g class="moving" style="animation:drive {12 + i % 4}s -{i * 3.22:.1f}s linear infinite {"reverse" if i % 2 else "normal"}">{dot(0, 0, 11, "url(#sun)")}{rect(-3, i % 2 * 4 - 2, 8, 2.3, tint, 1)}</g>'
         )
     p.append("</g>")
+    if compact:
+        p += [
+            rect(0, 329, 550, 126, "url(#fade)"),
+            label(36, 52, "CONTRIBUTION CITY", 33, MINT, 'letter-spacing="3"'),
+            label(36, 103, f"{sum(counts):,} contributions", 41, ICE, 'font-weight="bold"'),
+            label(36, 387, f"{sum(n > 0 for n in counts)} active days", 34, MINT),
+            label(36, 429, f"Peak day  {max(counts)}", 31, ICE),
+        ]
+        return p, defs
     p += [
         rect(0, 329, 550, 126, "url(#fade)"),
         title(36, 44, "CONTRIBUTION CITY"),
@@ -707,76 +716,104 @@ def galaxy(languages):
     )
 
 
-def activity(days):
-    skyline, city_defs = city(days)
+def activity(days, *, compact=False):
+    skyline, city_defs = city(days, compact=compact)
     numbers = [d["contribution_count"] for d in days]
     recent = numbers[-90:]
     peak = max(1, max(recent))
-    p = [title(36, 40, "CONTRIBUTION ACTIVITY   /   LAST 90 DAYS")]
-    for i, (value, caption) in enumerate(
-        [
-            (sum(recent), "contributions"),
-            (sum(n > 0 for n in recent), "active days"),
-            (max(recent), "busiest day"),
-            (f"{sum(recent) / 90:.1f}", "daily average"),
-        ]
-    ):
-        x = 36 + 230 * i
-        p += [
-            label(x, 88, value, 31, MINT if i == 0 else ICE, 'font-weight="bold"'),
-            label(x, 112, caption, 16, DIM),
-        ]
+    stats = [
+        (sum(recent), "contributions"),
+        (sum(n > 0 for n in recent), "active days"),
+        (max(recent), "busiest day"),
+        (f"{sum(recent) / len(recent):.1f}", "daily average"),
+    ]
+    if compact:
+        p = [label(36, 71, "LAST 90 DAYS", 34, MINT, 'letter-spacing="3"')]
+        for i, (value, caption) in enumerate(stats):
+            x, y = 36 + 460 * (i % 2), 151 + 123 * (i // 2)
+            p += [
+                label(x, y, value, 60, MINT if i == 0 else ICE, 'font-weight="bold"'),
+                label(x, y + 41, caption, 34, "#bad0e5"),
+            ]
+        left, top, step = 78, 374, 77
+        tick_size, date_size, heat_y = 28, 31, 760
+    else:
+        p = [title(36, 40, "CONTRIBUTION ACTIVITY   /   LAST 90 DAYS")]
+        for i, (value, caption) in enumerate(stats):
+            x = 36 + 230 * i
+            p += [
+                label(x, 88, value, 31, MINT if i == 0 else ICE, 'font-weight="bold"'),
+                label(x, 112, caption, 16, DIM),
+            ]
+        left, top, step = 38, 145, 40
+        tick_size, date_size, heat_y = 12, 15, 341
+
+    baseline = top + 3 * step
+
+    def point(i):
+        return (
+            left + i * (922 - left) / (len(recent) - 1),
+            baseline - (3 * step - 3) * recent[i] / peak,
+        )
+
     for i in range(4):
-        p.append(rect(38, 145 + i * 40, 884, 1, "#23405b"))
+        y = top + i * step
+        p.append(rect(left, y, 922 - left, 1, "#23405b"))
         if i < 3:
             p.append(
                 label(
-                    27,
-                    151 + i * 40,
+                    left - 11,
+                    y + tick_size // 2,
                     round(peak * (3 - i) / 3),
-                    12,
+                    tick_size,
                     DIM,
                     'text-anchor="end"',
                 )
             )
     path = "M" + " L".join(
-        f"{38 + i * 884 / (len(recent) - 1):.1f},{265 - 117 * n / peak:.1f}"
-        for i, n in enumerate(recent)
+        f"{x:.1f},{y:.1f}" for x, y in map(point, range(len(recent)))
     )
     defs = """<linearGradient id="fill" x2="0" y2="1"><stop stop-color="#65f3de" stop-opacity=".45"/><stop offset="1" stop-color="#39bdef" stop-opacity="0"/></linearGradient>"""
     p += [
-        f'<path d="{path}V266H38Z" fill="url(#fill)"/>',
+        f'<path d="{path}V{baseline + 1}H{left}Z" fill="url(#fill)"/>',
         f'<path d="{path}" fill="none" stroke="#52deef" stroke-opacity=".12" stroke-width="10" stroke-linejoin="round"/>',
-        f'<path d="{path}" fill="none" stroke="{MINT}" stroke-width="3" stroke-linejoin="round"/>',
+        f'<path d="{path}" fill="none" stroke="{MINT}" stroke-width="{6 if compact else 3}" stroke-linejoin="round"/>',
     ]
     for i in [0, 30, 60, len(recent) - 1]:
-        x = 38 + i * 884 / (len(recent) - 1)
+        x, _ = point(i)
         day = date.fromisoformat(days[-len(recent) + i]["date"])
         anchor = "start" if i == 0 else "end" if i == len(recent) - 1 else "middle"
         p.append(
-            label(x, 293, day.strftime("%d %b"), 15, DIM, f'text-anchor="{anchor}"')
+            label(x, baseline + (55 if compact else 28), day.strftime("%d %b"), date_size, DIM, f'text-anchor="{anchor}"')
         )
     p.append(
         dot(
-            38 + recent.index(max(recent)) * 884 / (len(recent) - 1),
-            265 - 117 * max(recent) / peak,
-            6,
+            *point(recent.index(max(recent))),
+            10 if compact else 6,
             GOLD,
             'style="animation:shine 3s infinite"',
         )
     )
-    p.append(title(36, 341, "YEARLY HEATMAP"))
+    if compact:
+        p.append(label(36, heat_y, "YEARLY HEATMAP", 31, MINT, 'letter-spacing="2"'))
+    else:
+        p.append(title(36, heat_y, "YEARLY HEATMAP"))
     first = (date.fromisoformat(days[0]["date"]).weekday() + 1) % 7
     palette = ["#192e48", "#235e71", "#238d95", "#33beaf", MINT]
-    p.extend([label(703, 340, "Less", 14, DIM), label(888, 340, "More", 14, DIM)])
-    for i, color in enumerate(palette):
-        p.append(rect(759 + i * 24, 327, 17, 15, color, 3))
+    if compact:
+        p.extend([label(565, heat_y, "Less", 29, DIM), label(852, heat_y, "More", 29, DIM)])
+        for i, color in enumerate(palette):
+            p.append(rect(655 + i * 37, heat_y - 24, 27, 25, color, 4))
+    else:
+        p.extend([label(703, 340, "Less", 14, DIM), label(888, 340, "More", 14, DIM)])
+        for i, color in enumerate(palette):
+            p.append(rect(759 + i * 24, 327, 17, 15, color, 3))
     for i, n in enumerate(numbers):
         w, d = divmod(first + i, 7)
         p.append(
             rect(
                 36 + 16.8 * w,
-                364 + 16.8 * d,
+                heat_y + 23 + 16.8 * d,
                 13.7,
                 13.7,
                 palette[sum(n >= t for t in (1, 3, 5, 9))],
@@ -795,8 +832,8 @@ def activity(days):
         "</g>",
     ]
     card(
-        "activity",
-        456 + 507,
+        "activity-compact" if compact else "activity",
+        456 + heat_y + 166,
         f"Contribution city · {sum(numbers)} contributions in {len(days)} days. "
         f"{sum(recent)} contributions over the last 90 days.",
         content,
@@ -957,12 +994,13 @@ def main(snapshot, folder):
             and r["primary_language"]
         }.values()
     )
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     header()
     timeline()
     tools()
     pond(folder, languages, last, sum(d["contribution_count"] for d in days))
     activity(days[-365:])
+    activity(days[-365:], compact=True)
     galaxy(languages)
 
 
